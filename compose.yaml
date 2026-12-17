@@ -1,0 +1,28 @@
+# Runs the pages and the server together: docker compose up --build --watch
+# Then open http://localhost:3000. Saving a file updates the running site.
+services:
+  server:
+    build: ./server
+    ports: ["127.0.0.1:8000:8000"]
+    env_file:
+      - { path: ./server/.env, required: false, format: raw }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 5s
+      retries: 10
+    develop:
+      watch:
+        - { action: sync, path: ./server, target: /code, ignore: [__pycache__/, .pytest_cache/] }
+        - { action: rebuild, path: ./server/requirements.txt }
+
+  web:
+    build: ./web
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      API_URL: http://server:8000
+    depends_on:
+      server: { condition: service_healthy }
+    develop:
+      watch:
+        - { action: sync, path: ./web, target: /code, ignore: [node_modules/, .next/] }
+        - { action: rebuild, path: ./web/package-lock.json }

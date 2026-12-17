@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC calendar mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#c9cac7;color:#111;font:16px/1.45 Jost,Futura,"Century Gothic",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.switch{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #999}
+.switch fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;align-items:center}
+.switch legend{float:left;margin-right:8px;font-weight:600}
+.switch button{background:#fff;border:1px solid #888;border-radius:4px;padding:6px 14px;min-height:36px}
+.switch button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+.stage{padding:24px;display:flex;justify-content:center}
+
+.app{--page:#fbfbf9;--ink:#101110;--soft:#5b5e5a;--line:#d5d7d2;--out:#f1f2ee;--ev:#101110;--evt:#fff;--fest:#dcdfd8;--festt:#101110;--alert:#b3230f;--alertbg:#fff;--pop:#fff;--popt:#101110;--pops:#5b5e5a;--bracket:#101110;
+ container-type:inline-size;position:relative;width:100%;max-width:1240px;background:var(--page);color:var(--ink);padding:22px 26px 30px}
+.app[data-look=dark]{--page:#131413;--ink:#f3f3f0;--soft:#a5a8a2;--line:#333633;--out:#0c0d0c;--ev:#f3f3f0;--evt:#131413;--fest:#3a3e39;--festt:#f3f3f0;--alert:#ff8a75;--alertbg:#131413;--pop:#f3f3f0;--popt:#101110;--pops:#555;--bracket:#f3f3f0}
+.stage.phone .app{width:390px;padding:16px 14px 24px}
+
+.top{display:flex;align-items:center;gap:32px;margin-bottom:26px}
+.logo{width:172px;height:66px;background:var(--ink);-webkit-mask:url("LOGO_URI") center/contain no-repeat;mask:url("LOGO_URI") center/contain no-repeat;flex:none}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 14px;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}
+.nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bar h1{font-size:30px;line-height:1.1;font-weight:600;margin:0 auto 0 0;letter-spacing:-.01em}
+.bar button{background:transparent;border:1px solid var(--line);border-radius:4px;min-height:40px;min-width:40px;padding:0 14px}
+.bar .add{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:500}
+
+.dow,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow span{padding:4px 10px;font-size:14px;color:var(--soft)}
+.week{border-top:1px solid var(--line)}
+.week:last-child{border-bottom:1px solid var(--line)}
+.day{position:relative;min-height:112px;padding:6px 6px 10px;border-left:1px solid var(--line)}
+.day:last-child{border-right:1px solid var(--line)}
+.day.out{background:var(--out)}
+.day.out .num{color:var(--soft)}
+.num{display:block;background:none;border:0;padding:0 4px;font-size:15px;font-weight:500;text-align:left;pointer-events:none}
+.day.today .num{font-weight:700}
+.day.today::before{content:"";position:absolute;inset:3px;pointer-events:none;
+ background:linear-gradient(var(--bracket) 0 0) 0 0/18px 3px,linear-gradient(var(--bracket) 0 0) 0 0/3px 18px,linear-gradient(var(--bracket) 0 0) 100% 0/18px 3px,linear-gradient(var(--bracket) 0 0) 100% 0/3px 18px,linear-gradient(var(--bracket) 0 0) 0 100%/18px 3px,linear-gradient(var(--bracket) 0 0) 0 100%/3px 18px,linear-gradient(var(--bracket) 0 0) 100% 100%/18px 3px,linear-gradient(var(--bracket) 0 0) 100% 100%/3px 18px;background-repeat:no-repeat}
+.day.today .num{padding:4px 8px 0}
+.fest{display:block;width:calc(100% + 13px);margin:4px -7px 0 -6px;height:26px;border:0;background:var(--fest);color:var(--festt);font-size:14px;font-weight:500;text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden}
+.fest.end{width:calc(100% + 6px);margin-right:0}
+.ev{display:block;width:100%;margin-top:4px;border:1.5px solid var(--ev);background:var(--ev);color:var(--evt);border-radius:3px;padding:4px 8px 5px;text-align:left;line-height:1.25}
+.ev b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.ev small{font-size:13px}
+.ev.none{background:var(--alertbg);color:var(--alert);border:1.5px dashed var(--alert)}
+.ev.past{background:transparent;color:var(--ink);border-color:var(--line)}
+:is(.ev,.fest,.bar button,.num,.switch button,.nav a):focus-visible{outline:3px solid #2d73d6;outline-offset:2px}
+.dots{display:none}
+.agenda{display:none}
+
+.pop{position:absolute;z-index:5;width:264px;background:var(--pop);color:var(--popt);border:1.5px solid var(--popt);border-radius:4px;padding:14px 16px}
+.pop[hidden]{display:none}
+.pop h2{font-size:19px;line-height:1.2;font-weight:600;margin:0 0 4px}
+.pop p{margin:0;color:var(--pops);font-size:15px}
+.who{margin:12px 0 0;padding:10px 0 0;border-top:1px solid #b9bbb6;list-style:none}
+.who li{font-size:16px;padding:2px 0}
+.who li:first-child{font-size:14px;color:var(--pops)}
+.who .nobody{color:#b3230f;font-weight:600}
+
+.app[data-look=film] .week{border:0;margin-bottom:12px;background:#141514;padding:17px 8px;gap:7px;position:relative}
+.app[data-look=film] .week::before,.app[data-look=film] .week::after{content:"";position:absolute;left:8px;right:8px;height:7px;background:repeating-linear-gradient(90deg,var(--page) 0 12px,transparent 12px 25px)}
+.app[data-look=film] .week::before{top:5px}
+.app[data-look=film] .week::after{bottom:5px}
+.app[data-look=film] .day{border:0;background:var(--page);border-radius:3px;min-height:100px}
+.app[data-look=film] .day.out{background:#c4c6c1}
+.app[data-look=film] .day.out .num{color:#3c3f3b}
+.app[data-look=film] .dow{padding:0 8px;gap:7px}
+.app[data-look=film] .fest{width:calc(100% + 19px)}
+.app[data-look=film] .fest.end{width:calc(100% + 12px);margin-right:-6px}
+
+@container (max-width:700px){
+ .top{display:block;margin-bottom:16px}
+ .logo{width:138px;height:53px}
+ .nav{position:static;margin:14px -4px 0;justify-content:space-between}
+ .nav a{padding:10px 6px;font-size:15px}
+ .bar{flex-wrap:wrap}
+ .bar h1{font-size:26px;flex:1 0 100%}
+ .bar .add{margin-left:auto}
+ .dow span{padding:2px 0;text-align:center}
+ .day,.app[data-look=film] .day{min-height:54px;padding:4px 2px;cursor:pointer}
+ .num{pointer-events:auto;width:100%;min-height:46px;text-align:center;padding:0 0 12px;line-height:1.2}
+ .day.today .num{padding:0 0 12px}
+ .day.today::before{inset:2px;background-size:11px 2px,2px 11px,11px 2px,2px 11px,11px 2px,2px 11px,11px 2px,2px 11px}
+ .ev,.fest{display:none}
+ .day.sel{background:var(--fest)}
+ .dots{display:flex;gap:4px;justify-content:center;position:absolute;left:0;right:0;bottom:9px;pointer-events:none}
+ .dots i{width:8px;height:8px;border-radius:50%;background:var(--ev)}
+ .app[data-look=film] .dots i:not(.none){background:#141514}
+ .dots i.none{background:transparent;border:2px solid var(--alert)}
+ .app[data-look=film] .week{padding:13px 5px;gap:3px;margin-bottom:7px}
+ .app[data-look=film] .week::before,.app[data-look=film] .week::after{height:5px;left:5px;right:5px;background:repeating-linear-gradient(90deg,var(--page) 0 8px,transparent 8px 16px)}
+ .app[data-look=film] .week::before{top:4px}.app[data-look=film] .week::after{bottom:4px}
+ .app[data-look=film] .dow{padding:0 5px;gap:3px}
+ .agenda{display:block;margin-top:18px}
+ .agenda h2{font-size:19px;margin:0 0 6px;font-weight:600}
+ .agenda .item{border-top:1px solid var(--line);padding:12px 0}
+ .agenda h3{font-size:18px;margin:0;font-weight:600}
+ .agenda p{margin:0;color:var(--soft)}
+ .agenda .cov{color:var(--ink)}
+ .agenda .cov.nobody{color:var(--alert);font-weight:600}
+}
+</style>
+</head>
+<body>
+<div class="switch">
+  <fieldset id="looks"><legend>Look</legend>
+    <button aria-pressed="true" data-v="light">1. Light</button>
+    <button aria-pressed="false" data-v="dark">2. Dark</button>
+    <button aria-pressed="false" data-v="film">3. Film strip</button>
+  </fieldset>
+  <fieldset id="sizes"><legend>Screen</legend>
+    <button aria-pressed="true" data-v="">Laptop</button>
+    <button aria-pressed="false" data-v="phone">Phone</button>
+  </fieldset>
+</div>
+<div class="stage">
+<main class="app" data-look="light">
+  <header class="top">
+    <div class="logo" role="img" aria-label="Photography and Movie Making Club"></div>
+    <nav class="nav" aria-label="Main"><a href="#" aria-current="page">Calendar</a><a href="#">Work</a><a href="#">SD cards</a><a href="#">Equipment</a></nav>
+  </header>
+  <div class="bar">
+    <h1>December 2026</h1>
+    <button aria-label="Previous month">&#8249;</button><button>Today</button><button aria-label="Next month">&#8250;</button>
+    <button class="add">Add event</button>
+  </div>
+  <div class="dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  <div id="cal"></div>
+  <section class="agenda" aria-live="polite"></section>
+  <div class="pop" role="tooltip" id="pop" hidden></div>
+</main>
+</div>
+<script>
+const FEST={n:'Winter Fest',t:'21 to 23 December',v:'Main campus',fest:true,c:null};
+const E={5:[{n:'Photo Contest',t:'4:00 pm',v:'Seminar hall',c:['Member 2']}],
+12:[{n:'Football Final',t:'5:00 pm',v:'Sports ground',c:['Member 1','Member 5']}],
+19:[{n:'Drama Night',t:'6:00 pm',v:'Auditorium',c:['Member 3','Member 6']}],
+21:[{n:'Dance Night',t:'7:00 pm',v:'Open stage',d:'Winter Fest, Day 0',c:['Member 1','Member 2','Member 4']}],
+22:[{n:'Battle of Bands',t:'6:30 pm',v:'Open stage',d:'Winter Fest, Day 1',c:['Member 3','Member 7']}],
+23:[{n:'Prize Ceremony',t:'5:00 pm',v:'Auditorium',d:'Winter Fest, Day 2',c:[]}],
+27:[{n:'Photowalk',t:'7:00 am',v:'Old city gate',c:[]}]};
+const $=s=>document.querySelector(s),app=$('.app'),pop=$('#pop'),agenda=$('.agenda');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cov=c=>c.length?c.length+' covering':'Nobody covering';
+function show(b,e){
+ pop.replaceChildren(el('h2','',e.n),el('p','',e.t),el('p','',e.v));
+ if(e.d)pop.append(el('p','',e.d));
+ const u=el('ul','who');
+ if(e.fest)u.append(el('li','','3 events, 1 with nobody covering'));
+ else if(e.c.length){u.append(el('li','','Covering'));e.c.forEach(m=>u.append(el('li','',m)))}
+ else u.append(el('li','nobody','Nobody is covering this'));
+ pop.append(u);pop.hidden=false;b.setAttribute('aria-describedby','pop');
+ const A=app.getBoundingClientRect(),B=b.getBoundingClientRect();
+ let x=B.right-A.left+8;if(x+264>A.width-8)x=B.left-A.left-272;
+ let y=B.top-A.top;y=Math.min(y,A.height-pop.offsetHeight-10);
+ pop.style.left=x+'px';pop.style.top=y+'px';
+}
+const hide=()=>{pop.hidden=true};
+function bind(b,e){b.onmouseenter=b.onfocus=b.onclick=()=>show(b,e);b.onmouseleave=b.onblur=hide}
+function pick(d,cell){
+ document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(cell)cell.classList.add('sel');
+ const items=d?(E[d]||[]).map(e=>[d,e]):Object.keys(E).filter(k=>k>=17).slice(0,3).flatMap(k=>E[k].map(e=>[k,e]));
+ agenda.replaceChildren(el('h2','',d?d+' December':'Next events'));
+ if(!items.length)agenda.append(el('p','','No events on this day.'));
+ items.forEach(([k,e])=>{const i=el('div','item');i.append(el('h3','',e.n),el('p','',(d?'':k+' December, ')+e.t+', '+e.v));
+  if(e.d)i.append(el('p','',e.d));
+  i.append(el('p','cov'+(e.c.length?'':' nobody'),e.c.length?'Covering: '+e.c.join(', '):'Nobody is covering this'));agenda.append(i)});
+}
+let w;
+for(let i=0;i<35;i++){
+ if(i%7===0){w=el('div','week');$('#cal').append(w)}
+ const d=i,out=d<1||d>31,n=d<1?30:d>31?d-31:d;
+ const c=el('div','day'+(out?' out':'')+(d===17?' today':''));
+ const num=el('button','num',n);num.setAttribute('aria-label',n+(d<1?' November':d>31?' January':' December')+(d===17?', today':''));
+ c.append(num);w.append(c);if(out)continue;
+ if(d>=21&&d<=23){const f=el('button','fest'+(d===23?' end':''),d===21?'Winter Fest':'');if(d>21){f.tabIndex=-1;f.setAttribute('aria-label','Winter Fest')}bind(f,FEST);c.append(f)}
+ const dots=el('div','dots');
+ (E[d]||[]).forEach(e=>{const b=el('button','ev'+(d<17?' past':e.c.length?'':' none'));b.append(el('b','',e.n),el('small','',e.t),document.createElement('br'),el('small','',cov(e.c)));bind(b,e);c.append(b);dots.append(el('i',e.c.length?'':'none'))});
+ c.append(dots);c.onclick=()=>pick(d,c);
+}
+pick();
+addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+function sw(id,f){const s=$(id);s.onclick=e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));hide();f(b.dataset.v)}}
+sw('#looks',v=>app.dataset.look=v);
+sw('#sizes',v=>$('.stage').classList.toggle('phone',v==='phone'));
+const q=new URLSearchParams(location.search);if(q.get('look'))app.dataset.look=q.get('look');if(q.get('phone'))$('.stage').classList.add('phone');
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>e.preventDefault());
+</script>
+</body>
+</html>

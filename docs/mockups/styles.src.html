@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMMC style samples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Outfit:wght@300..700&family=Hanken+Grotesk:wght@400..800&family=Sora:wght@400..700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#26272a;color:#f2f2f2;font:16px/1.4 Manrope,sans-serif;padding:24px}
+.page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,600px),1fr));gap:30px 26px;max-width:1500px;margin:auto}
+.cap{margin:0 0 10px;font-size:20px;font-weight:700}
+.s{position:relative;overflow:hidden;border-radius:18px;background:var(--bg);color:var(--tx);font-family:var(--font);isolation:isolate;height:640px;container-type:inline-size}
+.art{position:absolute;inset:0 0 auto;height:270px;background:var(--art) 50% 20%/cover;z-index:-1}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,var(--bg))}
+.top{display:flex;align-items:center;gap:20px;padding:16px 22px 0}
+.logo{width:104px;aspect-ratio:344/132;background:#fff;-webkit-mask:url("LOGO_URI") center/contain no-repeat;mask:url("LOGO_URI") center/contain no-repeat;margin-right:auto}
+.top span{font-size:14px;font-weight:600;color:var(--tx2)}.top .on{color:var(--tx)}
+.hero{padding:44px 22px 0;height:192px}
+.hero p{margin:0;font-size:15px;color:var(--tx);font-weight:500}
+.hero h2{margin:2px 0 8px;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.03em}
+.hero .w{display:flex;align-items:center;gap:9px;font-size:14.5px}
+.ds{display:flex}.ds i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--font);background:var(--c);color:#fff;border:2px solid var(--ring,#0000);margin-right:-5px}
+.cal{margin:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mon{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;font-size:18px;font-weight:700}
+.mon button{font:600 14px var(--font);border:0;border-radius:99px;padding:8px 15px;background:var(--ac);color:var(--onac);cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.g.h span{font-size:12.5px;color:var(--tx2);padding:2px 9px 6px}
+.wk{border-top:1px solid var(--line);grid-template-rows:auto auto 1fr;min-height:128px;position:relative}
+.n{grid-row:1;padding:8px 9px 4px;font-size:14px;font-weight:600}.n.p{color:var(--tx2);font-weight:500}
+.n.t b{display:inline-grid;place-items:center;min-width:27px;height:27px;margin:-4px 0 -4px -6px;border-radius:50%;background:var(--ac);color:var(--onac)}
+.f{grid-row:2;margin:0 4px 5px;background:var(--fest);color:var(--festt);border-radius:7px;padding:3px 9px;font-size:12.5px;font-weight:700}
+.e{grid-row:3;margin:0 4px 8px;align-self:start;border-radius:9px;padding:7px 8px 8px;background:var(--ev);font-size:12.5px;line-height:1.2;min-width:0;border:1px solid var(--evl);transition:transform .18s cubic-bezier(.2,.9,.3,1),background .18s;cursor:pointer}
+.e:hover{transform:translateY(-3px)}
+.e b{display:block;font-weight:700;overflow-wrap:anywhere}.e small{font-size:12px;color:var(--ev2)}
+.e .ds{margin-top:6px}.e .ds i{width:20px;height:20px;font-size:10px}
+.e.no{background:var(--nobg);border:1px solid var(--no);color:var(--no)}.e.no small{color:inherit;font-weight:700}
+.nof{grid-row:2/4}
+@media (prefers-reduced-motion:reduce){.e{transition:none}}
+
+.s1{--font:Manrope;--bg:#071518;--tx:#f3f7f6;--tx2:#9db4b4;--panel:#0d2226;--line:#1d3a3f;--ac:#ffa552;--onac:#2b1200;--fest:#ffa552;--festt:#2b1200;--ev:#16363b;--evl:#244b51;--ev2:#b3cccb;--ring:#16363b;--nobg:#0d2226;--no:#ff8d78}
+.s2{--font:Outfit;--bg:#070d22;--tx:#f4f7ff;--tx2:#b4c0e4;--panel:#101b41b8;--line:#ffffff1f;--ac:#dbe7ff;--onac:#0b1636;--fest:#4d7dff;--festt:#fff;--ev:#ffffff17;--evl:#ffffff29;--ev2:#cbd6f5;--ring:#2a3765;--nobg:#ffb86b1f;--no:#ffc078}
+.s2 .art{height:100%}.s2 .art::after{background:linear-gradient(#070d2200,#070d22a6)}
+.s2 .cal{backdrop-filter:blur(22px)}
+.s2 .hero h2{font-weight:500;font-size:44px}
+.s3{--font:"Hanken Grotesk";--bg:#120708;--tx:#fff4f1;--tx2:#c9a09b;--panel:#1c0c0e;--line:#3a1b1d;--ac:#ff5a3d;--onac:#240300;--fest:#ff5a3d;--festt:#240300;--ev:#321215;--evl:#54211f;--ev2:#ffe1da;--ring:#0000;--nobg:#1c0c0e;--no:#ffd089}
+.s3 .hero h2{font-size:41px;font-weight:650}
+.s3 .e:not(.no){background:linear-gradient(#1b050633,#1b0506d9 75%),var(--art) var(--x,50%) 35%/340px auto;min-height:88px;display:flex;flex-direction:column;justify-content:flex-end}
+.s3 .e b{font-size:12.5px}
+.s4{--font:"Hanken Grotesk";--bg:#17181b;--tx:#f4f4f5;--tx2:#a3a6ad;--panel:#1f2125;--line:#32353b;--ac:#b99cff;--onac:#1b0d3f;--fest:#3a3350;--festt:#dccfff;--ev:#2c2f35;--evl:#2c2f35;--ev2:#c0c3ca;--ring:#2c2f35;--nobg:#1f2125;--no:#ffb454}
+.s4 .art{inset:74px 16px auto;height:104px;border-radius:14px;background-position:50% 30%}.s4 .art::after{border-radius:14px;background:linear-gradient(90deg,#121018e6,#12101800 90%)}
+.s4 .hero{padding:24px 34px 0;height:132px}.s4 .hero h2{font-size:29px;margin-bottom:4px;letter-spacing:-.02em}
+.s4 .hero p{font-size:14px}
+.s4 .cal{margin-top:14px}.s4 .wk{min-height:150px}
+</style></head><body><div class="page" id="p"></div>
+<script>
+const C={A:'#3478f6',Di:'#d63384',K:'#0f8f7c',M:'#8757e5',R:'#c2570c',I:'#4d8b24',De:'#68758a'};
+const E=[[1,'Blood Donation','10 am','I',1],[4,'Carol Evening','6 pm','M De',1],[5,'Drama Night','6 pm','K I',1],[0,'Dance Night','7 pm','K M R',2],[1,'Battle of Bands','6:30 pm','Di I De',2],[2,'Prize Ceremony','7:30 pm','',2],[6,'Photowalk','7 am','',2]];
+const ds=s=>'<span class="ds">'+s.split(' ').map(x=>`<i style="--c:${C[x]}">${x}</i>`).join('')+'</span>';
+const ev=([c,n,t,w,k],i)=>`<div class="e ${w?'':'no'} ${k==2&&c<3?'':'nof'}" style="grid-column:${c+1};--x:${i*23}%"><b>${n}</b><small>${t}</small>${w?ds(w):'<br><small>Needs cover</small>'}</div>`;
+const wk=(k,s)=>`<div class="g wk">${[0,1,2,3,4,5,6].map(i=>`<span class="n ${s+i<17?'p':''} ${s+i==17?'t':''}" style="grid-column:${i+1}"><b>${s+i}</b></span>`).join('')}${k==2?'<div class="f" style="grid-column:1/4">Winter Fest</div>':''}${E.filter(e=>e[4]==k).map(ev).join('')}</div>`;
+document.getElementById('p').innerHTML=[['Stage light','grade'],['Midnight glass','night'],['Darkroom','safe'],['Editing desk','stage']].map(([n,a],i)=>`<section><h1 class="cap">${i+1}. ${n}</h1><div class="s s${i+1}" style="--art:url(ART_${a})"><div class="art"></div><div class="top"><div class="logo" role="img" aria-label="PMMC logo"></div><span class="on">Calendar</span><span>Work</span><span>SD cards</span><span>Equipment</span></div><div class="hero"><p>Next event, tomorrow at 6:00 pm</p><h2>Carol Evening</h2><div class="w">${ds('M De')}<span style="margin-left:5px">Meera and Dev are covering</span></div></div><div class="cal"><div class="mon">December 2026<button>Add event</button></div><div class="g h">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}</div>${wk(1,14)}${wk(2,21)}</div></div></section>`).join('');
+</script></body></html>
