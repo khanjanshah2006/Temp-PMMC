@@ -1,0 +1,51 @@
+import type { ChangeEvent, ReactNode } from "react";
+
+export const second = "press flex h-11 items-center rounded-full border border-(--line) px-4 font-semibold";
+export const main = "press-main flex h-11 items-center rounded-full px-5 font-semibold";
+
+export function Labelled({ text, optional, children }: { text: string; optional?: boolean; children: ReactNode }) {
+  return (
+    <label className="min-w-0">
+      <span className="mb-1 block font-semibold">{text} {optional && <span className="font-normal text-(--tx2)">(optional)</span>}</span>
+      {children}
+    </label>
+  );
+}
+
+export type Option = [value: string, text: ReactNode];
+type ChoiceProps = { label: string; options: Option[]; name: string; value: string; onChange: (change: ChangeEvent<HTMLInputElement>) => void; required?: boolean };
+
+/** A row of buttons of which one is chosen. */
+export function Choice({ label, options, name, value, onChange, required }: ChoiceProps) {
+  return (
+    <fieldset>
+      <legend className="mb-1 font-semibold">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([option, text]) => (
+          <label key={option} className="press relative flex h-11 cursor-pointer items-center gap-2 rounded-full border border-(--line) px-4 outline-offset-2 outline-(--ac) has-checked:border-(--ac) has-checked:bg-(--here) has-checked:font-semibold has-focus-visible:outline-2">
+            <input type="radio" className="absolute inset-0 cursor-pointer opacity-0" name={name} value={option} checked={value === option} onChange={onChange} required={required} />
+            {text}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const open = (dialog: HTMLDialogElement | null) => dialog?.showModal();
+
+/** Asks before deleting something. */
+export function Confirm({ title, yes, action, close, children }: { title: string; yes: string; action: () => void; close: () => void; children: ReactNode }) {
+  return (
+    <dialog ref={open} onClose={close} aria-labelledby="confirm" className="m-auto bg-transparent p-4 text-(--tx) backdrop:bg-black/30 backdrop:backdrop-blur-sm">
+      <form method="dialog" className="panel popup max-w-96 p-5">
+        <h2 id="confirm" className="text-base font-semibold">{title}</h2>
+        <p className="mt-2 text-(--tx2)">{children}</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <button className={second}>Keep it</button>
+          <button onClick={action} className={main}>{yes}</button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

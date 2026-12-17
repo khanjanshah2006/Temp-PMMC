@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, datetime, time
 
 from pydantic import BaseModel, ConfigDict
 
@@ -27,6 +27,7 @@ class EventForm(EventDetails):
 class Event(EventDetails):
     id: int
     covering: list[Member]
+    mailed_at: datetime | None
 
 
 class Clash(BaseModel):

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, type ReactNode, type SubmitEvent, useRef, useState } from "react";
+import { type ChangeEvent, type SubmitEvent, useState } from "react";
 import { PickMembers } from "@/components/covering";
+import { Choice, Confirm, Labelled, main, type Option, second } from "@/components/form";
 import { save } from "@/lib/api";
 import { type CardOrDrive, namesOf } from "@/lib/cards";
 import { daysFrom, format, today } from "@/lib/dates";
@@ -31,7 +32,7 @@ export function EventForm({ event, start, again }: Props) {
   const [saving, setSaving] = useState(false);
   const [added, setAdded] = useState<TeamEvent>();
   const [problem, setProblem] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [asking, setAsking] = useState(false);
   const { events, failed } = useEvents(event && event.starts_on < today() ? event.starts_on : today());
 
   const festId = event?.parent_event_id ?? start?.fest;
@@ -149,59 +150,22 @@ export function EventForm({ event, start, again }: Props) {
             )}
             {problem && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
             <div className="flex flex-wrap gap-2 border-t border-(--line) pt-4">
-              {event && <button type="button" onClick={() => dialog.current!.showModal()} className={second}>Delete</button>}
+              {event && <button type="button" onClick={() => setAsking(true)} className={second}>Delete</button>}
               <Link href={back} className={`${second} ml-auto`}>Cancel</Link>
               <button disabled={saving} className={main}>Save</button>
             </div>
           </form>
         )}
       </div>
-      {event && (
-        <dialog ref={dialog} aria-labelledby="delete" className="m-auto bg-transparent p-4 text-(--tx) backdrop:bg-black/30 backdrop:backdrop-blur-sm">
-          <form method="dialog" className="panel popup max-w-96 p-5">
-            <h2 id="delete" className="text-base font-semibold">Delete {event.name}?</h2>
-            <p className="mt-2 text-(--tx2)">{inside.length > 0 && `Its ${inside.length === 1 ? "event goes" : `${inside.length} events go`} with it. `}{!items ? "Its SD cards could not be checked. " : full.length > 0 && `${namesOf(full)} still ${full.length === 1 ? "holds" : "hold"} its photos or videos. `}You can restore {inside.length ? "everything" : "it"} for 30 days.</p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button className={second}>Keep it</button>
-              <button onClick={remove} className={main}>Delete</button>
-            </div>
-          </form>
-        </dialog>
+      {event && asking && (
+        <Confirm title={`Delete ${event.name}?`} yes="Delete" action={remove} close={() => setAsking(false)}>
+          {inside.length > 0 && `Its ${inside.length === 1 ? "event goes" : `${inside.length} events go`} with it. `}
+          {!items ? "Its SD cards could not be checked. " : full.length > 0 && `${namesOf(full)} still ${full.length === 1 ? "holds" : "hold"} its photos or videos. `}
+          You can restore {inside.length ? "everything" : "it"} for 30 days.
+        </Confirm>
       )}
     </main>
   );
 }
 
 const earliest = "2000-01-01"; // without it, typing 26 as the year means the year 26
-
-const second = "press flex h-11 items-center rounded-full border border-(--line) px-4 font-semibold";
-const main = "press-main flex h-11 items-center rounded-full px-5 font-semibold";
-
-function Labelled({ text, optional, children }: { text: string; optional?: boolean; children: ReactNode }) {
-  return (
-    <label className="min-w-0">
-      <span className="mb-1 block font-semibold">{text} {optional && <span className="font-normal text-(--tx2)">(optional)</span>}</span>
-      {children}
-    </label>
-  );
-}
-
-type Option = [value: string, text: string];
-type ChoiceProps = { label: string; options: Option[]; name: string; value: string; onChange: (change: ChangeEvent<HTMLInputElement>) => void; required?: boolean };
-
-/** A row of buttons of which one is chosen. */
-function Choice({ label, options, name, value, onChange, required }: ChoiceProps) {
-  return (
-    <fieldset>
-      <legend className="mb-1 font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map(([option, text]) => (
-          <label key={option} className="press relative flex h-11 cursor-pointer items-center rounded-full border border-(--line) px-4 outline-offset-2 outline-(--ac) has-checked:border-(--ac) has-checked:bg-(--here) has-checked:font-semibold has-focus-visible:outline-2">
-            <input type="radio" className="absolute inset-0 cursor-pointer opacity-0" name={name} value={option} checked={value === option} onChange={onChange} required={required} />
-            {text}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}

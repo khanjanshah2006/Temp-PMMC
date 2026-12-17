@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from "react";
-import { load } from "./api";
+import { load, save } from "./api";
 
 /** Reads something for a page. While a new path or again() is loading, the last answer stays. An empty path reads nothing. */
 export function useLoad<T>(path: string) {
@@ -21,3 +21,43 @@ export function useLoad<T>(path: string) {
 
   return { data, setData, failed, again };
 }
+
+/** Like useLoad, and loads again when someone comes back to the page. The team may have changed it meanwhile. */
+export function useLive<T>(path: string) {
+  const loaded = useLoad<T>(path);
+  const { again } = loaded;
+
+  useEffect(() => {
+    const refresh = () => document.visibilityState === "visible" && again();
+    addEventListener("focus", refresh); // from another window
+    addEventListener("visibilitychange", refresh); // from another tab, or a locked phone
+    return () => {
+      removeEventListener("focus", refresh);
+      removeEventListener("visibilitychange", refresh);
+    };
+  }, [again]);
+
+  return loaded;
+}
+
+/** Saves changes made right on a page, and then loads the page's data again. */
+export function useChange(again: () => void) {
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  async function change(...request: Parameters<typeof save>) {
+    setSaving(true);
+    setProblem("");
+    try {
+      await save(...request);
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+    again();
+    setSaving(false);
+  }
+
+  return { saving, problem, change };
+}
+
+export type Change = ReturnType<typeof useChange>["change"];

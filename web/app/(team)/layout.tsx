@@ -16,6 +16,7 @@ async function logOut() {
 
 const menu = [
   { href: "/", name: "Calendar", icon: "calendar" },
+  { href: "/work", name: "Work", icon: "photo" },
   { href: "/cards", name: "Cards and drives", icon: "card" },
 ] as const;
 

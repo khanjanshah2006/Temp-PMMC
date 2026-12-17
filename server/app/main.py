@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from app.core import database
-from app.routes import cards, events, health, me, members
+from app.routes import cards, events, folders, health, me, members, work
 
 
 @asynccontextmanager
@@ -16,7 +16,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="PMMC team site", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
-for feature in (health, me, events, members, cards):
+for feature in (health, me, events, members, cards, folders, work):
     app.include_router(feature.router, prefix="/api")
 
 

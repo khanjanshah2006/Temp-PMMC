@@ -42,6 +42,7 @@ def test_one_event_with_everything(client, db):
         "start_time": "18:00:00",
         "end_time": "20:30:00",
         "covering": [{"id": ids[1], "name": "Asha"}, {"id": ids[0], "name": "Zoya"}],
+        "mailed_at": None,
     }
     assert answer[0]["covering"] == []
 
