@@ -1,4 +1,4 @@
-"""Decides who may come in. Every endpoint with team data asks for CurrentPerson."""
+"""Decides who may come in. Every endpoint with team data asks for CurrentPerson or PmmcAccount."""
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
@@ -27,3 +27,12 @@ def current_person(login: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBe
 
 
 CurrentPerson = Annotated[Person, Depends(current_person)]
+
+
+def pmmc_account(person: CurrentPerson) -> Person:
+    if person.kind != "pmmc":
+        raise HTTPException(403, "Only the PMMC account can do this")
+    return person
+
+
+PmmcAccount = Annotated[Person, Depends(pmmc_account)]

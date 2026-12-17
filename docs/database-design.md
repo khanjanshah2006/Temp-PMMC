@@ -111,7 +111,7 @@ Holds ordinary events and fests. A fest is a longer event with other events insi
 - An event inside a fest has its own coverage, SD cards, drives, folders and mailed date, like any other event.
 - Its dates must fall within the fest's dates. A fest cannot be inside another fest.
 - The day number is worked out from the dates. The fest's first day is Day 0 **(my call)**.
-- Moving a fest to new dates moves the events inside it by the same number of days **(my call)**.
+- Moving a fest to new dates moves the events inside it by the same number of days **(my call)**. Making it only longer or shorter leaves them where they are.
 - A fest can also have its own coverage, SD cards, drives and folders, for photos that belong to no single event **(my call)**.
 - An old event needs only a name, a date and a drive. It has no SD cards and no folders. It counts as finished, so it never appears on the Work page or as ready to mail. It does appear in the calendar on its date **(new, my call)**.
 
