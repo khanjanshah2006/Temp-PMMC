@@ -98,11 +98,12 @@ Holds ordinary events and fests. A fest is a longer event with other events insi
 | name | text | Required |
 | venue | text | Required, except for an old event |
 | is_old | yes or no | Yes for an event from before this site, kept only to show where its data is |
+| is_fest | yes or no | Yes for a fest. Without it, a fest with no events yet would look like an ordinary event over several days **(new, my call)** |
 | parent_event_id | link to events | Optional. The fest this event is part of. Empty for a fest or a standalone event |
 | starts_on | date | Required |
 | ends_on | date | Required. Same as the start date for a one-day event, never before it |
 | start_time | time | Required for a one-day event, optional for a longer or old one |
-| end_time | time | Optional. Must be after the start time for a one-day event |
+| end_time | time | Optional. Earlier than the start time means it ends after midnight |
 | mailed_at | date and time | Optional. Set when the event is marked as mailed |
 | deleted_at | date and time | Optional |
 
