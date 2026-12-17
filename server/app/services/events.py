@@ -1,24 +1,123 @@
+from contextlib import contextmanager
 from datetime import date
 
+from fastapi import HTTPException
+from psycopg.errors import IntegrityError
 from psycopg.rows import class_row
 
 from app.core import database
-from app.models.event import Event
+from app.models.event import Event, EventDetails
+
+EVENTS = """
+    select id, name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time,
+        array(
+            select members.name from team.event_coverage join team.members on members.id = member_id
+            where event_id = events.id order by members.name
+        ) as covering
+    from team.events
+    where deleted_at is null
+"""
+
+NOT_IN_FEST = "This is not a day of the fest. The fest may have been changed or deleted"
+
+# The database checks these rules (see migrations). Here is what to tell the person.
+PROBLEMS = {
+    "events_name_check": "Add a name",
+    "events_venue_check": "Add a venue",
+    "dates_in_order": "The last day is before the first day",
+    "one_day_event_has_a_start_time": "Add a start time",
+    "end_time_needs_a_start_time": "Add a start time",
+    "no_fest_inside_a_fest": "A fest cannot be part of another fest",
+    "events_parent_event_id_fkey": NOT_IN_FEST,
+    "event_within_its_fest": NOT_IN_FEST,
+    "fest_includes_its_events": "Some of its events are outside these dates",
+}
 
 
 def find_events(start: date, end: date | None) -> list[Event]:
     """Events with at least one day from start to end, and the fests they are in."""
     with database.pool.connection() as connection:
         return connection.cursor(row_factory=class_row(Event)).execute(
-            """
-            select id, name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time,
-                array(
-                    select members.name from team.event_coverage join team.members on members.id = member_id
-                    where event_id = events.id order by members.name
-                ) as covering
-            from team.events
-            where ends_on >= %s and starts_on <= coalesce(%s, 'infinity'::date)
-            order by starts_on, start_time nulls first, id
-            """,
+            EVENTS + "and ends_on >= %s and starts_on <= coalesce(%s, 'infinity'::date)"
+            " order by starts_on, start_time nulls first, id",
             [start, end],
         ).fetchall()
+
+
+def find_event(event_id: int) -> Event:
+    with database.pool.connection() as connection:
+        event = connection.cursor(row_factory=class_row(Event)).execute(EVENTS + "and id = %s", [event_id]).fetchone()
+    if not event:
+        raise not_found()
+    return event
+
+
+def add_event(event: EventDetails) -> Event:
+    with saving() as connection:
+        row = connection.execute(
+            """
+            insert into team.events
+                (name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time)
+            values (%(name)s, %(venue)s, %(is_fest)s, %(parent_event_id)s,
+                %(starts_on)s, %(ends_on)s, %(start_time)s, %(end_time)s)
+            returning id
+            """,
+            event.model_dump(),
+        ).fetchone()
+        if row is None:
+            raise RuntimeError("Creating the event did not return an id")
+        event_id, = row
+    return find_event(event_id)
+
+
+def change_event(event_id: int, event: EventDetails) -> Event:
+    """Saves the whole form. A fest moved to new dates takes its events along."""
+    with saving() as connection:
+        before = connection.execute(
+            "select starts_on, ends_on from team.events where id = %s and deleted_at is null for update", [event_id]
+        ).fetchone()
+        if not before:
+            raise not_found()
+        connection.execute(
+            """
+            update team.events set name = %(name)s, venue = %(venue)s, is_fest = %(is_fest)s,
+                parent_event_id = %(parent_event_id)s, starts_on = %(starts_on)s, ends_on = %(ends_on)s,
+                start_time = %(start_time)s, end_time = %(end_time)s
+            where id = %(id)s
+            """,
+            event.model_dump() | {"id": event_id},
+        )
+        days = (event.starts_on - before[0]).days
+        # Both dates moved equally: the fest moved. Otherwise it only got longer or shorter, and its events stay.
+        if days == (event.ends_on - before[1]).days != 0:
+            connection.execute(
+                "update team.events set starts_on = starts_on + %(days)s::int, ends_on = ends_on + %(days)s::int"
+                " where parent_event_id = %(id)s",
+                {"days": days, "id": event_id},
+            )
+    return find_event(event_id)
+
+
+def delete_event(event_id: int) -> None:
+    """Hides an event, and the events inside it if it is a fest. Nothing is erased."""
+    with saving() as connection:
+        deleted = connection.execute(
+            "update team.events set deleted_at = now() where %s in (id, parent_event_id) and deleted_at is null",
+            [event_id],
+        ).rowcount
+    if not deleted:
+        raise not_found()
+
+
+@contextmanager
+def saving():
+    """Saves all the changes inside it or none, and explains a refusal by the database."""
+    try:
+        with database.pool.connection() as connection:
+            yield connection
+    except IntegrityError as problem:
+        raise HTTPException(422, PROBLEMS[problem.diag.constraint_name])
+
+
+def not_found() -> HTTPException:
+    return HTTPException(404, "This event does not exist, or was deleted")

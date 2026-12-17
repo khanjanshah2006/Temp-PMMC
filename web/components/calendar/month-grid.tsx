@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { EditLink } from "@/components/calendar/edit-link";
 import { Face } from "@/components/face";
 import { Icon } from "@/components/icon";
 import { format, today } from "@/lib/dates";
@@ -43,7 +44,7 @@ export function MonthGrid({ weeks, month, events, open, setOpen }: Props) {
                 onMouseEnter={() => setOpen(key)}
                 onMouseLeave={() => setOpen("")}
                 onFocus={() => setOpen(key)}
-                onBlur={() => setOpen("")}
+                onBlur={({ currentTarget, relatedTarget }) => !currentTarget.contains(relatedTarget) && setOpen("")}
               >
                 <button onClick={() => setOpen(key)} aria-expanded={open === key} className={`block h-6 w-full truncate px-1 text-xs ${event.is_fest ? "font-semibold" : "font-medium"} ${shape.replace("ml-1", "").replace("mr-1", "")} ${colors(event)}`}>
                   {event.name}
@@ -74,6 +75,7 @@ function Details({ event, fest }: { event: TeamEvent; fest?: TeamEvent }) {
       {event.covering.length > 0 && <p className="pt-1 font-semibold text-(--tx2)">Covering</p>}
       {event.covering.map((name, i) => <p key={i} className="flex items-center gap-2"><Face name={name} /> {name}</p>)}
       {needsCover(event) && <p className="self-start rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)">Nobody is covering this</p>}
+      <EditLink event={event} />
     </div>
   );
 }

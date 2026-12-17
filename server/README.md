@@ -23,7 +23,7 @@ Each folder has one file per feature. To change how SD cards work, look for the 
 1. Add its tables in a new file in `migrations`.
 2. Add a file for it in `models`, `services` and `routes`.
 3. Connect the routes in `app/main.py`.
-4. Any endpoint with team data takes `person: CurrentPerson`. Without it, the endpoint is open to everyone.
+4. Any endpoint with team data takes `person: CurrentPerson`. Without it, the endpoint is open to everyone. One that only the PMMC account may use takes `person: PmmcAccount` instead.
 5. Add its tests.
 
 ## Adding someone to the team list

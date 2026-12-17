@@ -11,6 +11,14 @@ export const longDate = (day: string) => format(day, { weekday: "short", day: "n
 
 export const daysBetween = (from: string, to: string) => Math.round((+at(to) - +at(from)) / 864e5);
 
+/** Every day from one to another. */
+export const daysFrom = (from: string, to: string) =>
+  Array.from({ length: daysBetween(from, to) + 1 }, (_, i) => {
+    const date = at(from);
+    date.setDate(date.getDate() + i);
+    return text(date);
+  });
+
 /** The first day of the month that many months later, or earlier. */
 export function addMonths(day: string, months: number) {
   const date = at(`${day.slice(0, 7)}-01`);
