@@ -257,8 +257,8 @@ Checked on the server for every request, not only by hiding buttons. The PMMC ac
 
 | Enforced by | Rules |
 | --- | --- |
-| Database constraints | Links, required values, no repeated names, one Videos folder, end date not before start date, status needs an assignee |
-| Database triggers | Links point to the right equipment type, one part per Videos folder, fest events within the fest dates, no fest inside a fest, one place for an item with its own name, only bags and drives hold other items |
+| Database constraints | Links, SD cards and drives of the right equipment type, required values, no repeated names, one Videos folder, end date not before start date, status needs an assignee |
+| Database triggers | A camera folder points to a camera, one part per Videos folder, fest events within the fest dates, no fest inside a fest, one place for an item with its own name, only bags and drives hold other items |
 | Website server | Permissions, removing a member, transfer needs a drive, mailed only when ready, moving a fest with its events, warnings |
 
 ## 10. Check against the SRS

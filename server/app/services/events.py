@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from datetime import date
 
 from fastapi import HTTPException
+from psycopg import Connection
 from psycopg.errors import IntegrityError
 from psycopg.rows import class_row
 
@@ -33,6 +34,8 @@ PROBLEMS = {
     "events_parent_event_id_fkey": NOT_IN_FEST,
     "event_within_its_fest": NOT_IN_FEST,
     "fest_includes_its_events": "Some of its events are outside these dates",
+    "must_be_an_sd_card": "This SD card does not exist",
+    "must_be_a_drive": "This drive does not exist",
 }
 
 
@@ -105,11 +108,7 @@ def change_event(event_id: int, event: EventForm) -> Event:
 
 def change_covering(event_id: int, member_ids: list[int]) -> Event:
     with saving() as connection:
-        found = connection.execute(
-            "select from team.events where id = %s and deleted_at is null for update", [event_id]
-        ).fetchone()
-        if found is None:
-            raise not_found()
+        lock_event(connection, event_id)
         set_covering(connection, event_id, member_ids)
     return find_event(event_id)
 
@@ -122,6 +121,13 @@ def delete_event(event_id: int) -> None:
             [event_id],
         ).rowcount
     if not deleted:
+        raise not_found()
+
+
+def lock_event(connection: Connection, event_id: int) -> None:
+    """Nobody else can change or delete the event until this is saved."""
+    found = connection.execute("select from team.events where id = %s and deleted_at is null for update", [event_id])
+    if found.fetchone() is None:
         raise not_found()
 
 

@@ -45,7 +45,7 @@ export const hours = (event: TeamEvent) =>
   [event.start_time, event.end_time].filter((time) => time !== null).map(clock).join(" to ");
 
 /** "Sat 19 December to Sun 20 December" */
-export const dates = (event: TeamEvent) => [...new Set([event.starts_on, event.ends_on])].map(longDate).join(" to ");
+export const dates = (event: Pick<TeamEvent, "starts_on" | "ends_on">) => [...new Set([event.starts_on, event.ends_on])].map(longDate).join(" to ");
 
 /** "Tarang'26, Day 1" */
 export const festDay = (fest: TeamEvent, day: string) => `${fest.name}, Day ${daysBetween(fest.starts_on, day)}`;

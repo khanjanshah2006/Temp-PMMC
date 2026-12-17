@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Covering } from "@/components/covering";
+import { EventData } from "@/components/event-data";
 import { EventHeader } from "@/components/event-header";
 import { type Clash, festDay, type TeamEvent } from "@/lib/events";
 import { useLoad } from "@/lib/use-load";
@@ -15,10 +16,11 @@ export function EventPage({ event, changed }: { event: TeamEvent; changed: (even
       <EventHeader event={event}>
         {fest && <Link href={`/events/${fest.id}`} className="rounded-full bg-(--fest) px-3 py-1.5 text-xs font-semibold text-(--festt)">{festDay(fest, event.starts_on)}</Link>}
       </EventHeader>
-      <section className="panel w-full max-w-[480px] p-4 max-md:max-w-none">
+      <section className="panel min-w-0 flex-[30_1_304px] p-4 max-md:basis-full md:order-last">
         <h2 className="mb-2 text-base font-semibold">Covering</h2>
         <Covering event={event} clashes={clashes.data} changed={(event) => (changed(event), clashes.again())} startOpen={assign} />
       </section>
+      <EventData event={event} />
     </main>
   );
 }

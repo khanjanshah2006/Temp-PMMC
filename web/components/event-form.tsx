@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { type ChangeEvent, type ReactNode, type SubmitEvent, useRef, useState } from "react";
 import { PickMembers } from "@/components/covering";
 import { save } from "@/lib/api";
+import { type CardOrDrive, namesOf } from "@/lib/cards";
 import { daysFrom, format, today } from "@/lib/dates";
 import { festDay, type TeamEvent, useEvents } from "@/lib/events";
 import { useLoad } from "@/lib/use-load";
@@ -41,7 +42,9 @@ export function EventForm({ event, start, again }: Props) {
   if (own.data && own.data.ends_on < today()) fests.unshift(own.data);
   const fest = isFest ? undefined : fests.find((one) => String(one.id) === values.fest);
   const lastDay = fest ? values.from : values.to || values.from;
-  const inside = events?.filter((one) => one.parent_event_id === event?.id).length ?? 0;
+  const inside = events?.filter((one) => one.parent_event_id === event?.id) ?? [];
+  const { data: items } = useLoad<CardOrDrive[]>(event ? "/cards-and-drives" : "");
+  const full = items?.filter((item) => item.type === "SD card" && item.events.some(({ id }) => id === event?.id || inside.some((one) => one.id === id))) ?? [];
 
   // Where Cancel and Done go. An event in a fest goes back to the fest.
   const back = event ? `/events/${event.id}` : added?.is_fest ? `/events/${added.id}` : fest ? `/events/${fest.id}` : `/${added ? `?day=${added.starts_on}` : ""}`;
@@ -157,7 +160,7 @@ export function EventForm({ event, start, again }: Props) {
         <dialog ref={dialog} aria-labelledby="delete" className="m-auto bg-transparent p-4 text-(--tx) backdrop:bg-black/30 backdrop:backdrop-blur-sm">
           <form method="dialog" className="panel popup max-w-96 p-5">
             <h2 id="delete" className="text-base font-semibold">Delete {event.name}?</h2>
-            <p className="mt-2 text-(--tx2)">{inside > 0 && `Its ${inside === 1 ? "event goes" : `${inside} events go`} with it. `}You can restore {inside ? "everything" : "it"} for 30 days.</p>
+            <p className="mt-2 text-(--tx2)">{inside.length > 0 && `Its ${inside.length === 1 ? "event goes" : `${inside.length} events go`} with it. `}{!items ? "Its SD cards could not be checked. " : full.length > 0 && `${namesOf(full)} still ${full.length === 1 ? "holds" : "hold"} its photos or videos. `}You can restore {inside.length ? "everything" : "it"} for 30 days.</p>
             <div className="mt-4 flex justify-end gap-2">
               <button className={second}>Keep it</button>
               <button onClick={remove} className={main}>Delete</button>
