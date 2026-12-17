@@ -55,10 +55,11 @@ export function WaitingCard({ event, card, drives, done, children }: Props) {
 }
 
 /** Says what was just transferred, and can take it back. */
-export function Undo({ transfer: { event, card, drives, added }, undone }: { transfer: Transfer; undone: () => void }) {
+export function Undo({ transfer: { event, card, drives, added }, items, undone }: { transfer: Transfer; items: CardOrDrive[]; undone: () => void }) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
-  const others = card.events.filter(({ id }) => id !== event.id);
+  const now = items.find(({ id }) => id === card.id);
+  const loaded = now && !holds(now, event); // until then the list is from before the transfer, so it cannot say what is free
 
   async function undo() {
     setSaving(true);
@@ -74,7 +75,7 @@ export function Undo({ transfer: { event, card, drives, added }, undone }: { tra
 
   return (
     <div role="status" className="mb-3 flex items-center gap-3 rounded-2xl bg-(--ev) py-2 pr-2 pl-3 text-(--evt)">
-      <span className="flex-1">{problem || `The ${event.name} data from ${card.name} is now on ${namesOf(drives)}. ${card.name} ${others.length ? `still holds ${namesOf(others)}` : "is free to use again"}.`}</span>
+      <span className="flex-1">{problem || `The ${event.name} data from ${card.name} is now on ${namesOf(drives)}. ${loaded ? `${card.name} ${now.events.length ? `still holds ${namesOf(now.events)}` : "is free to use again"}.` : ""}`}</span>
       <button onClick={undo} disabled={saving} aria-label="Undo the last transfer" className="press-small">Undo</button>
     </div>
   );

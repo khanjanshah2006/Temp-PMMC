@@ -21,7 +21,7 @@ export default function CardsAndDrives() {
       <section className="panel min-w-0 flex-[100_1_560px] p-4 pb-1 max-md:basis-full">
         <h2 className="mb-3 text-base font-semibold">Still to transfer</h2>
         {failed && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">This list may be old. Try again in a minute.</p>}
-        {last && <Undo key={`${last.event.id} ${last.card.id}`} transfer={last} undone={() => (setLast(undefined), again())} />}
+        {last && <Undo key={`${last.event.id} ${last.card.id}`} transfer={last} items={items} undone={() => (setLast(undefined), again())} />}
         {!waiting.length && <p className="border-t border-(--line) py-3 text-(--tx2)">No SD cards are waiting. After an event, open it and add the cards that hold it.</p>}
         {waiting.map(({ card, event }) => (
           <WaitingCard key={`${event.id} ${card.id}`} event={event} card={card} drives={drives} done={(transfer) => (setLast(transfer), again())}>

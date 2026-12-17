@@ -56,8 +56,9 @@ export function EventData({ event }: { event: TeamEvent }) {
       </div>
       {failed && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">The SD cards and drives could not be loaded. Try again in a minute.</p>}
       {problem && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
-      {last && <Undo key={last.card.id} transfer={last} undone={() => (setLast(undefined), again())} />}
-      {changing && choose("Which SD cards still hold this event?", cards)}
+      {items && last && <Undo key={last.card.id} transfer={last} items={items} undone={() => (setLast(undefined), again())} />}
+      {changing && choose("Which SD cards hold this event?", cards)}
+      {changing && <p className="mb-3 text-xs text-(--tx2)">Remove a card only if you added it by mistake. If its data is copied, press Done and use Mark as transferred.</p>}
       {changing && choose("Which drives have a copy?", drives)}
       {items && !here.length && !changing && <p className="border-t border-(--line) py-3 text-(--tx2)">Nothing yet. After the event, add the SD cards that hold its photos and videos.</p>}
       {!changing && here.filter(({ type }) => type === "SD card").map((card) => (
