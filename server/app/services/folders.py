@@ -8,6 +8,30 @@ from app.models.folder import Camera, Folder, FolderForm, PartChange, Status
 from app.models.person import Person
 from app.services.events import lock_event, saving
 
+# The folders with their parts. With a member_id: only that member's parts, and the folders they are in.
+FOLDERS = """
+    select folders.id, event_id, equipment.name as camera, label, parts
+    from team.folders
+    join team.events on events.id = event_id and events.deleted_at is null
+    left join team.equipment on equipment.id = camera_id
+    cross join lateral (
+        select array_agg(
+            json_build_object(
+                'id', part.id, 'number', number, 'description', description, 'status', status, 'assignee',
+                case when members.id is not null then json_build_object('id', members.id, 'name', members.name) end
+            ) order by part.id
+        ) as parts
+        from (
+            select *, case when count(*) over () > 1 then row_number() over (order by id) end as number
+            from team.parts where folder_id = folders.id and deleted_at is null
+        ) as part
+        left join team.members on members.id = assignee_id
+        where %(member_id)s::bigint is null or assignee_id = %(member_id)s
+    ) as own
+    where folders.deleted_at is null and parts is not null
+"""
+FOLDER_ORDER = "lower(camera) nulls last, lower(label)"  # Videos last
+
 
 def find_cameras() -> list[Camera]:
     with database.pool.connection() as connection:
@@ -20,24 +44,8 @@ def find_folders(event_id: int) -> list[Folder]:
     """The folders of an event, with Videos last."""
     with database.pool.connection() as connection:
         return connection.cursor(row_factory=class_row(Folder)).execute(
-            """
-            select folders.id, equipment.name as camera, label, array(
-                select json_build_object(
-                    'id', parts.id, 'description', description, 'status', status,
-                    'assignee', (
-                        select json_build_object('id', members.id, 'name', members.name)
-                        from team.members where members.id = assignee_id
-                    )
-                )
-                from team.parts where folder_id = folders.id and parts.deleted_at is null order by parts.id
-            ) as parts
-            from team.folders
-            join team.events on events.id = event_id and events.deleted_at is null
-            left join team.equipment on equipment.id = camera_id
-            where event_id = %s and folders.deleted_at is null
-            order by lower(equipment.name) nulls last, lower(label)
-            """,
-            [event_id],
+            f"select * from ({FOLDERS}) as folder where event_id = %(event_id)s order by {FOLDER_ORDER}",
+            {"event_id": event_id, "member_id": None},
         ).fetchall()
 
 

@@ -11,7 +11,7 @@ from app.models.event import Event, EventForm
 from app.services.coverage import set_covering
 
 EVENTS = """
-    select id, name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time,
+    select id, name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time, mailed_at,
         array(
             select json_build_object('id', members.id, 'name', members.name)
             from team.event_coverage join team.members on members.id = member_id

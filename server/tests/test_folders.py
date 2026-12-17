@@ -51,7 +51,7 @@ def test_adding_folders(client, ids, event):
     found = folders(client, event)
     assert [(folder["camera"], folder["label"]) for folder in found] == [("R10", ""), ("R10", "Stage"), ("R6", ""), (None, "")]
     [videos] = found[-1]["parts"]
-    assert videos | {"id": 0} == {"id": 0, "description": "", "assignee": {"id": ids["Bela"], "name": "Bela"}, "status": "pending"}
+    assert videos | {"id": 0} == {"id": 0, "number": None, "description": "", "assignee": {"id": ids["Bela"], "name": "Bela"}, "status": "pending"}
     assert found[0]["parts"][0]["assignee"] is None
 
 
@@ -89,8 +89,8 @@ def test_splitting_a_folder(client, ids, event):
     [folder] = folders(client, event)
     assert client.post(f"/api/folders/{folder['id']}/parts", headers=PMMC).status_code == 204
     first, second = folders(client, event)[0]["parts"]
-    assert first == folder["parts"][0]
-    assert (second["assignee"], second["status"]) == (None, "pending")
+    assert first == folder["parts"][0] | {"number": 1}
+    assert (second["number"], second["assignee"], second["status"]) == (2, None, "pending")
 
     assert change(client, second, description=" photos 401 to 820 ", assignee_id=ids["Bela"]).status_code == 204
     second = folders(client, event)[0]["parts"][1]
@@ -99,7 +99,7 @@ def test_splitting_a_folder(client, ids, event):
     assert client.delete(f"/api/parts/{first['id']}", headers=PMMC).status_code == 204
     assert client.delete(f"/api/parts/{first['id']}", headers=PMMC).status_code == 404
     assert client.delete(f"/api/parts/{second['id']}", headers=PMMC).status_code == 422  # the only one left
-    assert part(client, event) == second
+    assert part(client, event) == second | {"number": None}  # not split any more
 
 
 def test_videos_cannot_be_split(client, event):

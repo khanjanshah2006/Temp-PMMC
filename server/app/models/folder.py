@@ -32,6 +32,7 @@ class PartChange(BaseModel):
 
 class Part(BaseModel):
     id: int
+    number: int | None  # 1, 2 and so on when the folder is split
     description: str
     assignee: Member | None
     status: Status
