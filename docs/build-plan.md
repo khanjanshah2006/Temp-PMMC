@@ -13,8 +13,8 @@ One feature at a time: the server part, then its page, then testing. The next fe
 | 2. Login | Google login, only for the PMMC account and the team list | Done |
 | 3. Calendar | The first page, showing events | Done |
 | 4. Events and fests | Adding, editing and deleting them | Done |
-| 5. Event and fest pages | Who is covering, clash warnings | Built and tested, waiting for review |
-| 6. SD cards | Cards holding an event, transfer to drives | |
+| 5. Event and fest pages | Who is covering, clash warnings | Done |
+| 6. SD cards | Cards holding an event, transfer to drives | Built and tested, waiting for review |
 | 7. Folders and Work page | Who edits or sorts what, progress, ready to mail | |
 | 8. Old events and search | Finding which drive holds an event | |
 | 9. Equipment | Where each item is, moving bags and drives | |

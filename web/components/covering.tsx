@@ -32,14 +32,13 @@ export function Covering({ event, clashes = [], changed, startOpen }: Props) {
     setSaving(false);
   }
 
-  const small = "press h-11 rounded-full border border-(--line) px-4 text-xs font-semibold md:h-8";
   if (chosen) {
     return (
       <div className="flex flex-col gap-3">
         <PickMembers when={event} chosen={chosen} setChosen={setChosen} />
         {problem && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
         <div className="flex justify-end gap-2">
-          <button onClick={() => (setChosen(undefined), setProblem(""))} className={small}>Cancel</button>
+          <button onClick={() => (setChosen(undefined), setProblem(""))} className="press-small">Cancel</button>
           <button onClick={finish} disabled={saving} className="press-main h-11 rounded-full px-5 text-xs font-semibold md:h-8">Save</button>
         </div>
       </div>
@@ -56,7 +55,7 @@ export function Covering({ event, clashes = [], changed, startOpen }: Props) {
         ) : (
           <span className="flex-1"><span className={needsCover(event) ? "rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)" : "text-(--tx2)"}>{isPast(event) ? "Nobody covered this" : "Nobody is covering this"}</span></span>
         )}
-        {isPmmc && <button onClick={() => setChosen(event.covering)} aria-label={`Change who is covering ${event.name}`} className={small}>Change</button>}
+        {isPmmc && <button onClick={() => setChosen(event.covering)} aria-label={`Change who is covering ${event.name}`} className="press-small">Change</button>}
       </div>
       <ClashNote clashes={clashes.filter((clash) => clash.event_id === event.id)} members={event.covering} />
     </div>

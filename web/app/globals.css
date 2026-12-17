@@ -131,6 +131,11 @@
   }
 }
 
+/* A small button beside a title or a name. Bigger on phones, for fingers. */
+@utility press-small {
+  @apply press h-11 shrink-0 rounded-full border border-current/20 px-4 text-xs font-semibold md:h-8;
+}
+
 /* The most important button on a page. */
 @utility press-main {
   background: var(--ac);
