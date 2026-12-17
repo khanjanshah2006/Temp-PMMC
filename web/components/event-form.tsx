@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type ReactNode, type SubmitEvent, useRef, useState } from "react";
+import { PickMembers } from "@/components/covering";
 import { save } from "@/lib/api";
 import { daysFrom, format, today } from "@/lib/dates";
 import { festDay, type TeamEvent, useEvents } from "@/lib/events";
+import { useLoad } from "@/lib/use-load";
 
 type Props = {
   event?: TeamEvent; // the one to edit
@@ -24,17 +26,26 @@ export function EventForm({ event, start, again }: Props) {
     starts: event?.start_time?.slice(0, 5) ?? "",
     ends: event?.end_time?.slice(0, 5) ?? "",
   });
+  const [covering, setCovering] = useState(event?.covering ?? []);
   const [saving, setSaving] = useState(false);
   const [added, setAdded] = useState<TeamEvent>();
   const [problem, setProblem] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const { events, failed } = useEvents(event && event.starts_on < today() ? event.starts_on : today());
 
+  const festId = event?.parent_event_id ?? start?.fest;
+  const own = useLoad<TeamEvent>(festId ? `/events/${festId}` : ""); // the fest it began with, which may be over
+
   const isFest = values.kind === "fest";
-  const fests = events?.filter((one) => one.is_fest && (one.ends_on >= today() || one.id === event?.parent_event_id)) ?? [];
+  const fests = events?.filter((one) => one.is_fest && one.ends_on >= today()) ?? [];
+  if (own.data && own.data.ends_on < today()) fests.unshift(own.data);
   const fest = isFest ? undefined : fests.find((one) => String(one.id) === values.fest);
   const lastDay = fest ? values.from : values.to || values.from;
   const inside = events?.filter((one) => one.parent_event_id === event?.id).length ?? 0;
+
+  // Where Cancel and Done go. An event in a fest goes back to the fest.
+  const back = event ? `/events/${event.id}` : added?.is_fest ? `/events/${added.id}` : fest ? `/events/${fest.id}` : `/${added ? `?day=${added.starts_on}` : ""}`;
+  const times = { starts_on: values.from, ends_on: lastDay, start_time: (!isFest && values.starts) || null, end_time: (!isFest && values.ends) || null };
 
   /** Connects an input to one of the values. */
   const field = (name: keyof typeof values) => ({
@@ -61,15 +72,13 @@ export function EventForm({ event, start, again }: Props) {
       venue: values.venue,
       is_fest: isFest,
       parent_event_id: fest?.id ?? null,
-      starts_on: values.from,
-      ends_on: lastDay,
-      start_time: (!isFest && values.starts) || null,
-      end_time: (!isFest && values.ends) || null,
+      ...times,
+      covering: isFest || covering === event?.covering ? undefined : covering.map(({ id }) => id), // not changed here, so left out: someone else may have changed it
     };
     attempt(async () => {
       if (event) {
         await save("PUT", `/events/${event.id}`, details);
-        router.push(`/?day=${values.from}`);
+        router.push(back);
       } else {
         setAdded(await save<TeamEvent>("POST", "/events", details));
       }
@@ -82,8 +91,8 @@ export function EventForm({ event, start, again }: Props) {
       router.push(`/?day=${event!.starts_on}`);
     });
 
-  if (failed) return <p role="alert" className="m-auto p-4 text-base">The form could not be opened. Try again in a minute.</p>;
-  if (!events) return null;
+  if (failed || own.failed) return <p role="alert" className="m-auto p-4 text-base">The form could not be opened. Try again in a minute.</p>;
+  if (!events || (festId && !own.data)) return null;
 
   return (
     <main className="w-full p-2 md:p-4">
@@ -95,7 +104,7 @@ export function EventForm({ event, start, again }: Props) {
               <button onClick={() => again!(isFest ? String(added.id) : values.fest, isFest || fest ? added.starts_on : "")} className={second}>
                 {isFest ? "Add its events" : fest ? `Add another to ${fest.name}` : "Add another"}
               </button>
-              <Link href={`/?day=${added.starts_on}`} className={main}>Done</Link>
+              <Link href={back} className={main}>Done</Link>
             </div>
           </div>
         ) : (
@@ -129,10 +138,16 @@ export function EventForm({ event, start, again }: Props) {
                 </Labelled>
               </div>
             )}
+            {!isFest && (
+              <fieldset>
+                <legend className="mb-1 font-semibold">Who is covering it? <span className="font-normal text-(--tx2)">(optional)</span></legend>
+                <PickMembers when={{ ...times, id: event?.id }} chosen={covering} setChosen={setCovering} />
+              </fieldset>
+            )}
             {problem && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
             <div className="flex flex-wrap gap-2 border-t border-(--line) pt-4">
               {event && <button type="button" onClick={() => dialog.current!.showModal()} className={second}>Delete</button>}
-              <Link href={event ? `/?day=${event.starts_on}` : "/"} className={`${second} ml-auto`}>Cancel</Link>
+              <Link href={back} className={`${second} ml-auto`}>Cancel</Link>
               <button disabled={saving} className={main}>Save</button>
             </div>
           </form>

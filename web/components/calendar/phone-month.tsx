@@ -1,4 +1,5 @@
-import { EditLink } from "@/components/calendar/edit-link";
+import Link from "next/link";
+import { OpenLink } from "@/components/calendar/open-link";
 import { Face } from "@/components/face";
 import { format, longDate, today } from "@/lib/dates";
 import { colors, dates, festDay, hours, isPast, needsCover, type TeamEvent } from "@/lib/events";
@@ -31,10 +32,7 @@ export function PhoneMonth({ weeks, day, setDay, events = [] }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{longDate(day)}</h2>
           {fests.map((fest) => (
-            <span key={fest.id} className="flex items-center gap-2">
-              <span className="rounded-full bg-(--fest) px-2 py-1 font-semibold text-(--festt)">{festDay(fest, day)}</span>
-              <EditLink event={fest} />
-            </span>
+            <Link key={fest.id} href={`/events/${fest.id}`} className="flex h-11 items-center rounded-full bg-(--fest) px-4 font-semibold text-(--festt)">{festDay(fest, day)}</Link>
           ))}
         </div>
         {!agenda.length && <p className="text-(--tx2)">No events on this day</p>}
@@ -47,9 +45,9 @@ export function PhoneMonth({ weeks, day, setDay, events = [] }: Props) {
               {fest && <p>{festDay(fest, event.starts_on)}</p>}
               {needsCover(event) && <p className="my-2 font-semibold">Nobody is covering this</p>}
               <div className="my-2 flex flex-wrap gap-x-4 gap-y-2 empty:hidden">
-                {event.covering.map((name, i) => <span key={i} className="flex items-center gap-2"><Face name={name} /> {name}</span>)}
+                {event.covering.map(({ id, name }) => <span key={id} className="flex items-center gap-2"><Face name={name} /> {name}</span>)}
               </div>
-              <EditLink event={event} />
+              <OpenLink event={event} />
             </article>
           );
         })}

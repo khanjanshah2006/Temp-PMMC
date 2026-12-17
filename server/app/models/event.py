@@ -2,9 +2,11 @@ from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict
 
+from app.models.member import Member
+
 
 class EventDetails(BaseModel):
-    """What the add and edit form sends."""
+    """What the form sends and the site shows."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -15,9 +17,23 @@ class EventDetails(BaseModel):
     starts_on: date
     ends_on: date
     start_time: time | None = None
-    end_time: time | None = None  # earlier than start_time means after midnight
+    end_time: time | None = None  # on a one-day event, earlier than start_time means after midnight
+
+
+class EventForm(EventDetails):
+    covering: list[int] | None = None  # member ids. Left out: nobody changes
 
 
 class Event(EventDetails):
     id: int
-    covering: list[str]
+    covering: list[Member]
+
+
+class Clash(BaseModel):
+    """Another event a member is covering at the same time."""
+
+    event_id: int | None  # the event asked about, if it is saved
+    member_id: int
+    event: str  # the other one
+    starts_on: date
+    start_time: time | None

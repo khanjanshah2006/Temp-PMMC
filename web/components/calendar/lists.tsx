@@ -42,8 +42,8 @@ export function ComingUp({ events, jump }: Props) {
             {[event.ends_on > event.starts_on && dates(event), hours(event), event.venue].filter(Boolean).join(", ")}
           </span>
           <span className="flex flex-col items-end gap-1 text-right">
-            <span className="flex gap-0.5">{event.covering.map((name, i) => <Face key={i} name={name} />)}</span>
-            {event.covering.join(", ")}
+            <span className="flex gap-0.5">{event.covering.map(({ id, name }) => <Face key={id} name={name} />)}</span>
+            {event.covering.map(({ name }) => name).join(", ")}
           </span>
         </button>
       ))}
