@@ -10,8 +10,8 @@ One feature at a time: the server part, then its page, then testing. The next fe
 | Feature | What works at the end | Status |
 | --- | --- | --- |
 | 1. Setup | Empty server and page in Docker, server connected to Supabase | Done |
-| 2. Login | Google login, only for the PMMC account and the team list | Works with the PMMC account |
-| 3. Calendar | The first page, showing events | |
+| 2. Login | Google login, only for the PMMC account and the team list | Done |
+| 3. Calendar | The first page, showing events | Built and tested, waiting for review |
 | 4. Events and fests | Adding, editing and deleting them | |
 | 5. Event and fest pages | Who is covering, clash warnings | |
 | 6. SD cards | Cards holding an event, transfer to drives | |

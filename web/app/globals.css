@@ -1,11 +1,156 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"] *));
+
 @theme {
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+:root {
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
+  --base: #eff2f7;
+  --tx: #141a24;
+  --tx2: #424d5e;
+  --line: rgba(38, 62, 116, .15);
+  --hover: rgba(48, 86, 164, .12);
+  --here: rgba(48, 86, 164, .15);
+  --side: rgba(60, 84, 140, .07);
+  --ac: #2b63c6;
+  --onac: #ffffff;
+  --ev: rgba(66, 122, 232, .2);
+  --evt: #12336f;
+  --fest: rgba(52, 70, 112, .22);
+  --festt: #1d2533;
+  --past: rgba(60, 76, 110, .12);
+  --pastt: #3f4856;
+  --warn: rgba(255, 212, 138, .72);
+  --warnt: #6d3c00;
+  --dot: #c97a00;
+  --tint: rgba(255, 255, 255, .6);
+  --pop: rgba(250, 252, 255, .86);
+  --rim: rgba(255, 255, 255, .95);
+  --rim2: rgba(255, 255, 255, .3);
+  --edge: rgba(50, 74, 130, .13);
+  --drop: 0 14px 36px rgba(44, 68, 124, .15), 0 2px 6px rgba(44, 68, 124, .08);
+  --sh: 0 22px 54px rgba(34, 54, 104, .28), 0 4px 12px rgba(34, 54, 104, .12);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --base: #101319;
+  --tx: #f3f5fa;
+  --tx2: #c6cede;
+  --line: rgba(214, 226, 255, .15);
+  --hover: rgba(190, 210, 255, .15);
+  --here: rgba(200, 216, 255, .2);
+  --side: rgba(0, 0, 0, .2);
+  --ac: #86b0ff;
+  --onac: #0e2148;
+  --ev: rgba(96, 148, 255, .3);
+  --evt: #e2ecff;
+  --fest: rgba(206, 218, 248, .24);
+  --festt: #f5f7fc;
+  --past: rgba(200, 214, 245, .13);
+  --pastt: #c5cddc;
+  --warn: rgba(255, 178, 66, .22);
+  --warnt: #ffdda3;
+  --dot: #f0a63a;
+  --tint: rgba(30, 33, 41, .66);
+  --pop: rgba(38, 42, 52, .9);
+  --rim: rgba(255, 255, 255, .46);
+  --rim2: rgba(255, 255, 255, .07);
+  --edge: rgba(0, 0, 0, .4);
+  --drop: 0 16px 40px rgba(0, 0, 0, .36), 0 2px 6px rgba(0, 0, 0, .22);
+  --sh: 0 24px 60px rgba(0, 0, 0, .6), 0 4px 12px rgba(0, 0, 0, .35);
 }
 
 @layer base {
   button {
     cursor: pointer;
+    text-align: start;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+  }
+}
+
+/* A see-through panel that settles in when the page opens. */
+@utility panel {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  box-shadow: var(--drop), inset 0 0 0 .5px var(--edge);
+  animation: settle .8s var(--spring) backwards;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  &::before {
+    z-index: -1;
+    background: var(--tint);
+    backdrop-filter: blur(26px) saturate(1.2);
+  }
+  /* The bright rim. */
+  &::after {
+    padding: 1.5px;
+    background: linear-gradient(135deg, var(--rim), var(--rim2) 30%, var(--rim2) 66%, var(--rim));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  /* A panel with an open popup goes above the other panels. */
+  &:has(.popup) {
+    z-index: 30;
+  }
+}
+
+/* Small glass that springs open. Goes together with panel. */
+.popup {
+  --tint: var(--pop);
+  border-radius: 20px;
+  box-shadow: var(--sh);
+  animation: spring-open .5s var(--spring);
+}
+
+/* Anything that can be pressed. */
+@utility press {
+  transition: scale .5s var(--spring), background-color .25s;
+
+  &:hover {
+    background-color: var(--hover);
+  }
+  &:active {
+    scale: .95;
+    transition-duration: .1s;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(26px) scale(.965);
+  }
+}
+@keyframes spring-open {
+  from {
+    transform: scale(.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --tint: var(--base);
+    --pop: var(--base);
   }
 }
