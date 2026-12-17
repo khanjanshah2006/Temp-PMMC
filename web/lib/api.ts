@@ -24,7 +24,7 @@ export async function load<T>(path: string): Promise<T> {
 }
 
 /** Adds, changes or deletes something. When it cannot, the error has a message for the person. */
-export async function save<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: object): Promise<T> {
+export async function save<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
   const answer = await api(path, { method, body: JSON.stringify(body) }).catch(() => null);
   if (answer?.ok) return answer.status === 204 ? (undefined as T) : answer.json();
   if (answer?.status === 401) {

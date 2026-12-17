@@ -49,7 +49,7 @@ export function EventData({ event }: { event: TeamEvent }) {
   );
 
   return (
-    <section className="panel min-w-0 flex-[100_1_560px] p-4 pb-1 max-md:basis-full">
+    <section className="panel p-4 pb-1">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold">Where the data is</h2>
         {items && <button onClick={() => (setChanging(!changing), setLast(undefined), setProblem(""))} aria-expanded={changing} className="press-small">{changing ? "Done" : here.length ? "Change" : "Add SD card"}</button>}
