@@ -54,7 +54,7 @@ def find_event(event_id: int) -> Event:
 
 def add_event(event: EventDetails) -> Event:
     with saving() as connection:
-        event_id, = connection.execute(
+        row = connection.execute(
             """
             insert into team.events
                 (name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time)
@@ -64,6 +64,9 @@ def add_event(event: EventDetails) -> Event:
             """,
             event.model_dump(),
         ).fetchone()
+        if row is None:
+            raise RuntimeError("Creating the event did not return an id")
+        event_id, = row
     return find_event(event_id)
 
 

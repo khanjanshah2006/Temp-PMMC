@@ -103,7 +103,7 @@ Holds ordinary events and fests. A fest is a longer event with other events insi
 | starts_on | date | Required |
 | ends_on | date | Required. Same as the start date for a one-day event, never before it |
 | start_time | time | Required for a one-day event, optional for a longer or old one |
-| end_time | time | Optional. Earlier than the start time means it ends after midnight |
+| end_time | time | Optional. On a one-day event, earlier than the start time means it ends after midnight |
 | mailed_at | date and time | Optional. Set when the event is marked as mailed |
 | deleted_at | date and time | Optional |
 
