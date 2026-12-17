@@ -9,8 +9,8 @@ One feature at a time: the server part, then its page, then testing. The next fe
 
 | Feature | What works at the end | Status |
 | --- | --- | --- |
-| 1. Setup | Empty server and page in Docker, server connected to Supabase | Works in Docker. Connection to Supabase built, waiting for its address and password in `server/.env` |
-| 2. Login | Google login, only for the PMMC account and the team list | |
+| 1. Setup | Empty server and page in Docker, server connected to Supabase | Done |
+| 2. Login | Google login, only for the PMMC account and the team list | Works with the PMMC account |
 | 3. Calendar | The first page, showing events | |
 | 4. Events and fests | Adding, editing and deleting them | |
 | 5. Event and fest pages | Who is covering, clash warnings | |
@@ -21,6 +21,11 @@ One feature at a time: the server part, then its page, then testing. The next fe
 | 10. Team and settings | Members, handing over, restoring deleted items, backup | |
 
 Going online on Vercel and testing with the core team come after these, by about 16 January 2027.
+
+Before going online:
+
+- Google's login prompt shows the Supabase address instead of the site's. Change it once the site has its own address.
+- Publish the Google app, so new members don't have to be added as test users.
 
 ## Rules for every feature
 

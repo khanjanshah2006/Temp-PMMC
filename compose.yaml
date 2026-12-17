@@ -18,6 +18,8 @@ services:
   web:
     build: ./web
     ports: ["127.0.0.1:3000:3000"]
+    env_file:
+      - { path: ./web/.env, required: false, format: raw }
     environment:
       API_URL: http://server:8000
     depends_on:
