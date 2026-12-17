@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { load } from "./api";
 import { daysBetween, longDate, today } from "./dates";
+import { useLoad } from "./use-load";
 
 export type Member = { id: number; name: string };
 
@@ -17,23 +16,13 @@ export type TeamEvent = {
   covering: Member[];
 };
 
-/** The events from start to end. Until new ones arrive, the last ones stay. */
+/** Another event that someone is covering at the same time. */
+export type Clash = { event_id: number | null; member_id: number; event: string; starts_on: string; start_time: string | null };
+
+/** The events from start to end. */
 export function useEvents(start: string, end?: string) {
-  const [events, setEvents] = useState<TeamEvent[]>();
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let wanted = true; // false once another month is asked for
-    load<TeamEvent[]>(`/events?start=${start}${end ? `&end=${end}` : ""}`).then(
-      (events) => wanted && (setEvents(events), setFailed(false)),
-      () => wanted && setFailed(true),
-    );
-    return () => {
-      wanted = false;
-    };
-  }, [start, end]);
-
-  return { events, failed };
+  const { data: events, ...rest } = useLoad<TeamEvent[]>(`/events?start=${start}${end ? `&end=${end}` : ""}`);
+  return { events, ...rest };
 }
 
 export const isPast = (event: TeamEvent) => event.ends_on < today();
@@ -46,7 +35,7 @@ export function colors(event: TeamEvent) {
 }
 
 /** "18:30:00" becomes "6:30 pm" */
-function clock(time: string) {
+export function clock(time: string) {
   const [hours, minutes] = time.split(":");
   return `${+hours % 12 || 12}:${minutes} ${+hours < 12 ? "am" : "pm"}`;
 }

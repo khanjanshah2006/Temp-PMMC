@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { EditLink } from "@/components/calendar/edit-link";
+import { OpenLink } from "@/components/calendar/open-link";
 import { Face } from "@/components/face";
 import { Icon } from "@/components/icon";
 import { format, today } from "@/lib/dates";
@@ -75,7 +75,7 @@ function Details({ event, fest }: { event: TeamEvent; fest?: TeamEvent }) {
       {event.covering.length > 0 && <p className="pt-1 font-semibold text-(--tx2)">Covering</p>}
       {event.covering.map(({ id, name }) => <p key={id} className="flex items-center gap-2"><Face name={name} /> {name}</p>)}
       {needsCover(event) && <p className="self-start rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)">Nobody is covering this</p>}
-      <EditLink event={event} />
+      <OpenLink event={event} />
     </div>
   );
 }

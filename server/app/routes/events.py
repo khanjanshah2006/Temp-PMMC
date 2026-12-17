@@ -3,7 +3,7 @@ from datetime import date, time
 from fastapi import APIRouter
 
 from app.models.event import Clash, Event, EventForm
-from app.services.coverage import find_clashes
+from app.services.coverage import find_busy, find_clashes
 from app.services.events import add_event, change_covering, change_event, delete_event, find_event, find_events
 from app.services.people import CurrentPerson, PmmcAccount
 
@@ -16,8 +16,8 @@ def events(person: CurrentPerson, start: date, end: date | None = None) -> list[
     return find_events(start, end)
 
 
-@router.get("/clashes")  # above "/{event_id}", which would take "clashes" for an id
-def clashes(
+@router.get("/busy")  # above "/{event_id}", which would take "busy" for an id
+def busy(
     person: CurrentPerson,
     starts_on: date,
     ends_on: date,
@@ -26,12 +26,18 @@ def clashes(
     event_id: int | None = None,
 ) -> list[Clash]:
     """Who is busy at this time, and with what. Only a warning. event_id leaves out the event itself."""
-    return find_clashes(starts_on, ends_on, start_time, end_time, event_id)
+    return find_busy(starts_on, ends_on, start_time, end_time, event_id)
 
 
 @router.get("/{event_id}")
 def one_event(person: CurrentPerson, event_id: int) -> Event:
     return find_event(event_id)
+
+
+@router.get("/{event_id}/clashes")
+def clashes(person: CurrentPerson, event_id: int) -> list[Clash]:
+    """People on this event who are also on another one at the same time. For a fest: on any of its events."""
+    return find_clashes(event_id)
 
 
 @router.post("", status_code=201)

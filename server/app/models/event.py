@@ -32,7 +32,8 @@ class Event(EventDetails):
 class Clash(BaseModel):
     """Another event a member is covering at the same time."""
 
+    event_id: int | None  # the event asked about, if it is saved
     member_id: int
-    event: str
+    event: str  # the other one
     starts_on: date
     start_time: time | None
