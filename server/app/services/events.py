@@ -36,6 +36,10 @@ PROBLEMS = {
     "fest_includes_its_events": "Some of its events are outside these dates",
     "must_be_an_sd_card": "This SD card does not exist",
     "must_be_a_drive": "This drive does not exist",
+    "must_be_a_camera": "This camera does not exist",
+    "videos_have_no_label": "The Videos folder has no label",
+    "same_folder_twice": "This folder is already added. Only folders of a camera can be added twice, with different labels",
+    "started_work_has_someone": "Choose who does this work first. Work that has started needs a person",
 }
 
 

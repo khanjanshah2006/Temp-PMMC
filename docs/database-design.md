@@ -167,8 +167,7 @@ Where equipment is now. An item with its own name has exactly one row. A counted
 | Column | Type | Notes |
 | --- | --- | --- |
 | event_id | link to events | Required |
-| kind | choice | Camera or Videos |
-| camera_id | link to equipment | Required for a camera folder, empty otherwise. Must be a camera |
+| camera_id | link to equipment | Must be a camera. Empty means it is the Videos folder |
 | label | text | Optional. Needed on the second folder of the same camera, such as "stage" |
 | deleted_at | date and time | Optional |
 
@@ -184,7 +183,7 @@ The work on a folder: who does it and how far it is. Every folder has at least o
 | --- | --- | --- |
 | folder_id | link to folders | Required |
 | assignee_id | link to members | Optional until work starts. The editor, or the person sorting videos |
-| description | text | Optional. Such as "photos 1 to 400". Required when the folder is split |
+| description | text | Optional. Such as "photos 1 to 400". Without it, the parts of a split folder are shown as part 1, part 2 |
 | status | choice | See below |
 | deleted_at | date and time | Optional |
 
@@ -257,9 +256,9 @@ Checked on the server for every request, not only by hiding buttons. The PMMC ac
 
 | Enforced by | Rules |
 | --- | --- |
-| Database constraints | Links, SD cards and drives of the right equipment type, required values, no repeated names, one Videos folder, end date not before start date, status needs an assignee |
-| Database triggers | A camera folder points to a camera, one part per Videos folder, fest events within the fest dates, no fest inside a fest, one place for an item with its own name, only bags and drives hold other items |
-| Website server | Permissions, removing a member, transfer needs a drive, mailed only when ready, moving a fest with its events, warnings |
+| Database constraints | Links, cameras, SD cards and drives of the right equipment type, required values, no repeated names, one Videos folder, end date not before start date, status needs an assignee |
+| Database triggers | Fest events within the fest dates, no fest inside a fest, one place for an item with its own name, only bags and drives hold other items |
+| Website server | Permissions, one part per Videos folder, at least one part per folder, removing a member, transfer needs a drive, mailed only when ready, moving a fest with its events, warnings |
 
 ## 10. Check against the SRS
 
