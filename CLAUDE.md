@@ -30,6 +30,10 @@ otherwise ask the user to paste them. The SRS is the source of truth. Update it 
 ## How the user likes to work
 
 - Build one feature at a time: endpoints, then its page, then testing, then stop until the user says to go on.
+- After each endpoint, or a few small ones, stop and explain them. The user reviews them before the next part starts.
+- Keep the server in folders with one file per feature: routes, models, services, core, commands (see server/README.md). Any developer should find their way around.
+- Write as little code as fully does the job: follow the ponytail skill (.claude/skills/ponytail) for all code.
+- Git workflow: `main` is the live site, `dev` holds finished and tested features, and each feature gets its own branch from `dev` (such as `feature/login`), merged into `dev` by pull request. Claude says when to commit and suggests the message; the user commits, pushes and merges unless they ask Claude to.
 - Acts as the client; Claude is the developer in charge.
 - Ask questions as clickable multiple choice, in small steps, not as long lists in text.
 - Keep notes in Notion up to date as decisions are made.

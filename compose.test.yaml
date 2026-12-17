@@ -1,0 +1,21 @@
+# Runs the server's tests on a temporary database that is thrown away. Never touches Supabase:
+#   docker compose -f compose.test.yaml run --rm --build tests
+#   docker compose -f compose.test.yaml down
+name: pmmc-tests
+services:
+  testdb:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: test }
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1"], interval: 1s, retries: 30 }
+
+  tests:
+    build: ./server
+    command: python -m pytest -q
+    environment:
+      DATABASE_URL: postgresql://postgres@testdb:5432/postgres
+      DATABASE_PASSWORD: test
+      SUPABASE_URL: https://example.supabase.co
+      PMMC_EMAIL: club@example.com
+    depends_on:
+      testdb: { condition: service_healthy }

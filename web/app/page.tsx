@@ -1,38 +1,34 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LoginGlass } from "@/components/login-glass";
+import { api, auth } from "@/lib/api";
 
-type State = "checking" | "working" | "no database" | "no server";
-
-const text: Record<State, string> = {
-  checking: "Checking the server and database...",
-  working: "The page, the server and the database are connected",
-  "no database": "The server works, but the database cannot be reached",
-  "no server": "The page works, but the server cannot be reached",
-};
-
-async function check(): Promise<State> {
-  try {
-    if (!(await fetch("/api/health")).ok) return "no server";
-    return (await fetch("/api/health/database")).ok ? "working" : "no database";
-  } catch {
-    return "no server";
-  }
-}
-
+// Only shows who is logged in. The calendar takes this page over next.
 export default function Home() {
-  const [state, setState] = useState<State>("checking");
+  const router = useRouter();
+  const [text, setText] = useState("Checking your login...");
 
   useEffect(() => {
-    check().then(setState);
-  }, []);
+    async function check() {
+      const answer = await api("/me");
+      if (answer.ok) setText(`Logged in as ${(await answer.json()).name}`);
+      else if (answer.status === 401 || answer.status === 403) router.replace("/login");
+      else setText("The site cannot be reached right now. Try again in a minute.");
+    }
+    check();
+  }, [router]);
+
+  async function logOut() {
+    await auth.signOut({ scope: "local" });
+    router.replace("/login");
+  }
 
   return (
-    <main className="grid min-h-screen place-items-center p-6 text-center">
-      <div>
-        <h1 className="text-2xl font-semibold">PMMC</h1>
-        <p role="status" className="mt-2">{text[state]}</p>
-      </div>
-    </main>
+    <LoginGlass>
+      <p role="status">{text}</p>
+      <button className="pill" onClick={logOut}>Log out</button>
+    </LoginGlass>
   );
 }
