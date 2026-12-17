@@ -6,12 +6,14 @@ from psycopg.errors import IntegrityError
 from psycopg.rows import class_row
 
 from app.core import database
-from app.models.event import Event, EventDetails
+from app.models.event import Event, EventForm
+from app.services.coverage import set_covering
 
 EVENTS = """
     select id, name, venue, is_fest, parent_event_id, starts_on, ends_on, start_time, end_time,
         array(
-            select members.name from team.event_coverage join team.members on members.id = member_id
+            select json_build_object('id', members.id, 'name', members.name)
+            from team.event_coverage join team.members on members.id = member_id
             where event_id = events.id order by members.name
         ) as covering
     from team.events
@@ -52,7 +54,7 @@ def find_event(event_id: int) -> Event:
     return event
 
 
-def add_event(event: EventDetails) -> Event:
+def add_event(event: EventForm) -> Event:
     with saving() as connection:
         row = connection.execute(
             """
@@ -67,10 +69,11 @@ def add_event(event: EventDetails) -> Event:
         if row is None:
             raise RuntimeError("Creating the event did not return an id")
         event_id, = row
+        set_covering(connection, event_id, event.covering or [])
     return find_event(event_id)
 
 
-def change_event(event_id: int, event: EventDetails) -> Event:
+def change_event(event_id: int, event: EventForm) -> Event:
     """Saves the whole form. A fest moved to new dates takes its events along."""
     with saving() as connection:
         before = connection.execute(
@@ -95,6 +98,19 @@ def change_event(event_id: int, event: EventDetails) -> Event:
                 " where parent_event_id = %(id)s",
                 {"days": days, "id": event_id},
             )
+        if event.covering is not None:
+            set_covering(connection, event_id, event.covering)
+    return find_event(event_id)
+
+
+def change_covering(event_id: int, member_ids: list[int]) -> Event:
+    with saving() as connection:
+        found = connection.execute(
+            "select from team.events where id = %s and deleted_at is null for update", [event_id]
+        ).fetchone()
+        if found is None:
+            raise not_found()
+        set_covering(connection, event_id, member_ids)
     return find_event(event_id)
 
 

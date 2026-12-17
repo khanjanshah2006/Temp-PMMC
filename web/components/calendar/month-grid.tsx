@@ -73,7 +73,7 @@ function Details({ event, fest }: { event: TeamEvent; fest?: TeamEvent }) {
       <p className="flex items-center gap-3"><Icon name="clock" className="size-4.5 text-(--tx2)" /> {[dates(event), hours(event)].filter(Boolean).join(", ")}</p>
       <p className="flex items-center gap-3"><Icon name="place" className="size-4.5 text-(--tx2)" /> {event.venue}</p>
       {event.covering.length > 0 && <p className="pt-1 font-semibold text-(--tx2)">Covering</p>}
-      {event.covering.map((name, i) => <p key={i} className="flex items-center gap-2"><Face name={name} /> {name}</p>)}
+      {event.covering.map(({ id, name }) => <p key={id} className="flex items-center gap-2"><Face name={name} /> {name}</p>)}
       {needsCover(event) && <p className="self-start rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)">Nobody is covering this</p>}
       <EditLink event={event} />
     </div>

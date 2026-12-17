@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { load } from "./api";
 import { daysBetween, longDate, today } from "./dates";
 
+export type Member = { id: number; name: string };
+
 export type TeamEvent = {
   id: number;
   name: string;
@@ -12,7 +14,7 @@ export type TeamEvent = {
   ends_on: string;
   start_time: string | null;
   end_time: string | null;
-  covering: string[];
+  covering: Member[];
 };
 
 /** The events from start to end. Until new ones arrive, the last ones stay. */

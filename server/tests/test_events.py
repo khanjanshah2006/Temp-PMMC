@@ -21,12 +21,14 @@ def names(client, **dates):
 def test_one_event_with_everything(client, db):
     fest = add(db, "Fest", "2026-12-22", "2026-12-24", None, is_fest=True)
     event = add(db, "Band night", "2026-12-23", end_time="20:30", parent_event_id=fest)
-    for name in ("Zoya", "Asha"):
+    ids = [
         db.execute(
             "with m as (insert into team.members (name, email) values (%s, %s) returning id)"
-            " insert into team.event_coverage select %s, id from m",
+            " insert into team.event_coverage select %s, id from m returning member_id",
             [name, f"{name.lower()}@example.com", event],
-        )
+        ).fetchone()[0]
+        for name in ("Zoya", "Asha")
+    ]
     answer = client.get("/api/events?start=2026-12-01&end=2026-12-31", headers=login("asha@example.com")).json()
     assert [event["name"] for event in answer] == ["Fest", "Band night"]
     assert answer[1] == {
@@ -39,7 +41,7 @@ def test_one_event_with_everything(client, db):
         "ends_on": "2026-12-23",
         "start_time": "18:00:00",
         "end_time": "20:30:00",
-        "covering": ["Asha", "Zoya"],
+        "covering": [{"id": ids[1], "name": "Asha"}, {"id": ids[0], "name": "Zoya"}],
     }
     assert answer[0]["covering"] == []
 

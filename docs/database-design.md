@@ -211,7 +211,7 @@ Deleted items are ignored in all of these.
 | Day number in a fest | Days between the fest's start and the event's start |
 | Upcoming events | `ends_on` is today or later, in the club's local time |
 | Nobody covering | Upcoming, with no `event_coverage` rows. A fest with events inside is skipped, because its events are checked one by one |
-| A member on two events at once | They cover two events whose times overlap. Shown as a warning, never blocked. An event with no end time counts as 2 hours, and an event over several days as busy all day **(new, my call)** |
+| A member on two events at once | They cover two events whose times overlap. Shown as a warning, never blocked. An event with no end time counts as 2 hours, and an event over several days as busy all day. Covering a fest itself does not count **(new, my call)** |
 | A member's workload | Parts where they are the assignee |
 | Who has an item | Follow `inside_id` up to a person or storage, such as L1, in Seagate 5 TB, in R6 bag, with Kabir |
 | How many of a counted item exist | The sum of its quantities |

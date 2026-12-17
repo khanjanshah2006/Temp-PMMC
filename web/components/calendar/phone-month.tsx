@@ -47,7 +47,7 @@ export function PhoneMonth({ weeks, day, setDay, events = [] }: Props) {
               {fest && <p>{festDay(fest, event.starts_on)}</p>}
               {needsCover(event) && <p className="my-2 font-semibold">Nobody is covering this</p>}
               <div className="my-2 flex flex-wrap gap-x-4 gap-y-2 empty:hidden">
-                {event.covering.map((name, i) => <span key={i} className="flex items-center gap-2"><Face name={name} /> {name}</span>)}
+                {event.covering.map(({ id, name }) => <span key={id} className="flex items-center gap-2"><Face name={name} /> {name}</span>)}
               </div>
               <EditLink event={event} />
             </article>
