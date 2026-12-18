@@ -48,6 +48,7 @@ PROBLEMS = {
     "no_bag_in_a_bag": "A bag cannot go inside another bag",
     "drive_case_holds_sd_cards": "A drive's case holds only SD cards",
     "members_name_check": "Add a name",
+    "name_used_twice": "Another item has this name now. Give this one a new name",
     "members_email_check": "Check the Google account. It looks like name@gmail.com",
     "members_email_key": "This Google account is already on the team list. Someone who left can be brought back",
 }

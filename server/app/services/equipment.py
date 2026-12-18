@@ -82,12 +82,15 @@ def remove_item(place_id: int, quantity: int) -> None:
         ).fetchone():
             raise HTTPException(422, f"{name} still holds data. Transfer it first")
         connection.execute("update team.equipment set deleted_at = now() where id = %s", [equipment_id])
+        put(connection, equipment_id, Move(quantity=quantity))  # kept In storage, where restoring brings it back
 
 
 def take(connection: Connection, place_id: int, quantity: int) -> tuple[int, int]:
     """Takes some or all of what is at a place. Returns the item and how many are left there."""
     found = connection.execute(
-        "select equipment_id, quantity from team.equipment_places where id = %s for update", [place_id]
+        "select equipment_id, quantity from team.equipment_places where id = %s"
+        " and equipment_id in (select id from team.equipment where deleted_at is null) for update",
+        [place_id],
     ).fetchone()
     if not found:
         raise HTTPException(409, "Someone has just moved it. Look where it is now")

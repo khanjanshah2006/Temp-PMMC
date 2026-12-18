@@ -18,7 +18,7 @@ One feature at a time: the server part, then its page, then testing. The next fe
 | 7. Folders and Work page | Who edits or sorts what, progress, ready to mail | Done |
 | 8. Old events and search | Finding which drive holds an event | Done |
 | 9. Equipment | Where each item is, moving bags and drives | Done |
-| 10. Team and settings | Members, handing over, restoring deleted items, backup | Building: team list endpoints done |
+| 10. Team and settings | Members, handing over, restoring deleted items, backup | Building: team list and restoring endpoints done |
 
 Going online on Vercel and testing with the core team come after these, by about 16 January 2027.
 
