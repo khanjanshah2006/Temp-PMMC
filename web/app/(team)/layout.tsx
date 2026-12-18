@@ -18,6 +18,7 @@ const menu = [
   { href: "/", name: "Calendar", icon: "calendar" },
   { href: "/work", name: "Work", icon: "photo" },
   { href: "/cards", name: "Cards and drives", icon: "card" },
+  { href: "/equipment", name: "Equipment", icon: "camera" },
 ] as const;
 
 /** Around every page of the team area: checks the login, then shows the menu and the page. */

@@ -31,7 +31,7 @@ def find_cards_and_drives() -> list[CardOrDrive]:
                 order by events.starts_on, events.id
             ) as events
             from team.equipment
-            where type in ('SD card', 'Drive')
+            where type in ('SD card', 'Drive') and deleted_at is null
             order by lower(name)
             """
         ).fetchall()

@@ -23,10 +23,10 @@ function storedEvents(items: CardOrDrive[]) {
   return [...found.values()].sort((a, b) => b.starts_on.localeCompare(a.starts_on));
 }
 
-const plain = (text: string) => text.toLowerCase().replaceAll("’", "'"); // phones type a curly apostrophe
+export const plain = (text: string) => text.toLowerCase().replaceAll("’", "'"); // phones type a curly apostrophe
 
-/** Finds which drive holds an event, by its name, year or fest. */
-export function FindData({ items, again }: { items: CardOrDrive[]; again: () => void }) {
+/** Finds which drive holds an event, by its name, year or fest, and where that drive is. */
+export function FindData({ items, again, where }: { items: CardOrDrive[]; again: () => void; where: (id: number) => string }) {
   const isPmmc = useIsPmmc();
   const { saving, problem, change } = useChange(again);
   const [query, setQuery] = useState("");
@@ -61,7 +61,7 @@ export function FindData({ items, again }: { items: CardOrDrive[]; again: () => 
             <span className="block text-xs text-(--tx2)">{event.when}</span>
           </span>
           <span className="flex flex-wrap items-center gap-x-8 gap-y-1">
-            {event.drives.map(({ id, name }) => <span key={id} className="font-semibold">{name}</span>)}
+            {event.drives.map(({ id, name }) => <span key={id}><span className="font-semibold">{name}</span>{where(id) && `, ${where(id)}`}</span>)}
             {event.cards.length > 0 && <span className="text-xs text-(--warnt)">Still on {namesOf(event.cards)}</span>}
             {isPmmc && event.is_old && <button onClick={() => setDeleting(event)} disabled={saving} aria-label={`Delete ${event.name}`} className="press-small ml-auto">Delete</button>}
           </span>

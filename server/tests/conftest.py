@@ -32,7 +32,7 @@ def db(client, monkeypatch):
         connection.autocommit = True
         connection.execute(
             "truncate team.members, team.events, team.event_coverage, team.equipment,"
-            " team.event_cards, team.event_drives, team.folders, team.parts"
+            " team.event_cards, team.event_drives, team.folders, team.parts, team.equipment_places"
         )
         yield connection
         connection.autocommit = False

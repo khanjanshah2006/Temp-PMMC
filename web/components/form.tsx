@@ -1,4 +1,5 @@
 import type { ChangeEvent, ReactNode } from "react";
+import { Icon } from "@/components/icon";
 
 export const second = "press flex h-11 items-center rounded-full border border-(--line) px-4 font-semibold";
 export const main = "press-main flex h-11 items-center rounded-full px-5 font-semibold";
@@ -33,6 +34,20 @@ export function Choice({ label, options, name, value, onChange, required }: Choi
         ))}
       </div>
     </fieldset>
+  );
+}
+
+const round = "press grid size-11 place-items-center rounded-full border border-(--line)";
+
+/** How many, with a button for one less and one more. Never below 1, or above max. */
+export function Stepper({ value, set, max = Infinity, children }: { value: number; set: (value: number) => void; max?: number; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="mr-auto">{children}</span>
+      <button type="button" onClick={() => set(Math.max(1, value - 1))} aria-label="One less" className={round}><Icon name="minus" /></button>
+      <span aria-live="polite" className="min-w-14 text-center"><b>{value}</b>{max < Infinity && ` of ${max}`}</span>
+      <button type="button" onClick={() => set(Math.min(max, value + 1))} aria-label="One more" className={round}><Icon name="plus" /></button>
+    </div>
   );
 }
 
