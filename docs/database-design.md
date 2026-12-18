@@ -139,11 +139,12 @@ One row for each drive with a copy of an event's data: `event_id` and `drive_id`
 
 One table for all equipment, including bags, SD cards and drives, so each is entered once.
 
+Cameras, SD cards, drives and bags each have their own name. Every other type is counted: identical items, such as "LP-E17 battery, Digitek", share one name and are tracked by number. This follows from the type, so it is not stored **(changed, my call)**. Adding more of a counted item under the same name adds to it.
+
 | Column | Type | Notes |
 | --- | --- | --- |
-| name | text | Required. Not repeated within a type, ignoring capitals **(my call)** |
+| name | text | Required. Never repeated, whatever the type, ignoring capitals, so search and moving never mix two items up **(changed, my call)** |
 | type | choice | Camera, lens, battery, charger, SD card, drive, bag, flash, light, mic, filter, adapter, tripod, gimbal, other. Fixed once added |
-| is_counted | yes or no | Yes for identical items tracked by number, such as "Digitek LP-E17 battery". Always no for cameras, SD cards, drives and bags |
 | deleted_at | date and time | Optional |
 
 ### equipment_places
@@ -256,8 +257,8 @@ Checked on the server for every request, not only by hiding buttons. The PMMC ac
 
 | Enforced by | Rules |
 | --- | --- |
-| Database constraints | Links, cameras, SD cards and drives of the right equipment type, required values, no repeated names, one Videos folder, end date not before start date, status needs an assignee |
-| Database triggers | Fest events within the fest dates, no fest inside a fest, one place for an item with its own name, only bags and drives hold other items |
+| Database constraints | Links, cameras, SD cards and drives of the right equipment type, required values, no repeated names, one Videos folder, end date not before start date, status needs an assignee, one place for an item with its own name, only bags and drives hold other items |
+| Database triggers | Fest events within the fest dates, no fest inside a fest |
 | Website server | Permissions, one part per Videos folder, at least one part per folder, removing a member, transfer needs a drive, mailed only when ready, moving a fest with its events, warnings |
 
 ## 10. Check against the SRS

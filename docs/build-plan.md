@@ -16,8 +16,8 @@ One feature at a time: the server part, then its page, then testing. The next fe
 | 5. Event and fest pages | Who is covering, clash warnings | Done |
 | 6. SD cards | Cards holding an event, transfer to drives | Done |
 | 7. Folders and Work page | Who edits or sorts what, progress, ready to mail | Done |
-| 8. Old events and search | Finding which drive holds an event | Built and tested, waiting for review |
-| 9. Equipment | Where each item is, moving bags and drives | |
+| 8. Old events and search | Finding which drive holds an event | Done |
+| 9. Equipment | Where each item is, moving bags and drives | Server built and tested, waiting for review |
 | 10. Team and settings | Members, handing over, restoring deleted items, backup | |
 
 Going online on Vercel and testing with the core team come after these, by about 16 January 2027.
