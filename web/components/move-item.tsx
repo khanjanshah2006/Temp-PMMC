@@ -1,0 +1,73 @@
+import { type ReactNode, useState } from "react";
+import { Face } from "@/components/face";
+import { Stepper } from "@/components/form";
+import { Icon } from "@/components/icon";
+import { type Item, type Place, whereIs } from "@/lib/equipment";
+import type { Member } from "@/lib/events";
+import { useChange, useLoad } from "@/lib/use-load";
+
+export type Moving = { item: Item; place: Place };
+
+/** Who has something in the end, and the bags or case it is in. Pressing it moves the thing. */
+export function Holder({ items, item, place, move }: { items: Item[]; item: Item; place: Place; move: (moving: Moving) => void }) {
+  const { member, via, text } = whereIs(items, place);
+  return (
+    <button onClick={() => move({ item, place })} aria-label={`${item.name}, ${text}. Change where it is`} className="press flex min-h-11 max-w-full items-center gap-2 rounded-full px-2 py-1 md:min-h-9">
+      {member ? <Face name={member.name} /> : <Icon name="storage" className="size-6 p-0.5 text-(--tx2)" />}
+      <span className="min-w-0">
+        <span className="block">{member?.name ?? "In storage"}</span>
+        {via && <span className="block text-xs text-(--tx2) first-letter:uppercase">{via}</span>}
+      </span>
+    </button>
+  );
+}
+
+const open = (dialog: HTMLDialogElement | null) => dialog?.showModal();
+const spot = "press flex items-center justify-center gap-1 rounded-2xl border border-(--line) px-2 text-center text-xs aria-pressed:border-(--ac) aria-pressed:font-semibold";
+
+/** Asks where something is now. One tap on a place moves it there. */
+export function MoveItem({ moving: { item, place }, items, close, again }: { moving: Moving; items: Item[]; close: () => void; again: () => void }) {
+  const { data: team, failed: teamFailed } = useLoad<Member[]>("/members");
+  const [quantity, setQuantity] = useState(place.quantity);
+  const { saving, problem, change } = useChange(again);
+  const bag = item.type === "Bag";
+  const named = (type: Item["type"]) => items.filter((other) => other.type === type);
+
+  async function moveTo(member_id: number | null, inside_id: number | null) {
+    const here = member_id === (place.member?.id ?? null) && inside_id === place.inside_id;
+    if (here || (await change("POST", `/equipment/places/${place.id}/move`, { member_id, inside_id, quantity }))) close();
+  }
+
+  const button = (key: string, on: boolean, member_id: number | null, inside_id: number | null, children: ReactNode, tall = false) => (
+    <button key={key} onClick={() => moveTo(member_id, inside_id)} disabled={saving} aria-pressed={on} className={`${spot} ${tall ? "h-15 flex-col" : "h-11"}`}>{children}</button>
+  );
+  const holders = (title: string, type: Item["type"]) => (
+    <>
+      <h3 className="mt-4 mb-2 font-semibold text-(--tx2)">{title}</h3>
+      <div className="grid grid-cols-3 gap-2">{named(type).map((holder) => button(`${holder.id}`, place.inside_id === holder.id, null, holder.id, holder.name))}</div>
+    </>
+  );
+
+  return (
+    <dialog ref={open} onClose={close} onClick={({ target, currentTarget }) => target === currentTarget && currentTarget.close()} aria-labelledby="move" className="m-auto w-104 max-w-full bg-transparent p-4 text-(--tx) backdrop:bg-black/30 backdrop:backdrop-blur-sm">
+      <div className="panel popup p-5">
+        <h2 id="move" className="text-base font-semibold">{place.quantity > 1 ? `Move ${item.name}` : `Where is ${bag ? "the " : ""}${item.name}?`}</h2>
+        <p className="text-(--tx2) first-letter:uppercase">{whereIs(items, place).text}{bag && ". Everything in it moves too"}</p>
+        {place.quantity > 1 && (
+          <div className="mt-3">
+            <Stepper value={quantity} set={setQuantity} max={place.quantity}><span className="font-semibold">How many</span></Stepper>
+          </div>
+        )}
+        <h3 className="mt-4 mb-2 font-semibold text-(--tx2)">With a person or in storage</h3>
+        <div className="grid grid-cols-4 gap-2">
+          {button("storage", !place.member && !place.inside_id, null, null, <><Icon name="storage" className="size-6 p-0.5 text-(--tx2)" /> In storage</>, true)}
+          {team?.map(({ id, name }) => button(`member ${id}`, place.member?.id === id && !place.inside_id, id, null, <><Face name={name} /> {name}</>, true))}
+        </div>
+        {teamFailed && <p role="alert" className="mt-2 text-(--warnt)">The team could not be loaded. Try again in a minute.</p>}
+        {!bag && holders("In a bag", "Bag")}
+        {item.type === "SD card" && holders("In a drive's case", "Drive")}
+        {problem && <p role="alert" className="mt-4 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
+      </div>
+    </dialog>
+  );
+}

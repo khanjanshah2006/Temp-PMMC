@@ -40,7 +40,7 @@ export function useLive<T>(path: string) {
   return loaded;
 }
 
-/** Saves changes made right on a page, and then loads the page's data again. */
+/** Saves changes made right on a page, and then loads the page's data again. change() tells whether it was saved. */
 export function useChange(again: () => void) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
@@ -48,13 +48,16 @@ export function useChange(again: () => void) {
   async function change(...request: Parameters<typeof save>) {
     setSaving(true);
     setProblem("");
+    let saved = true;
     try {
       await save(...request);
     } catch (error) {
       setProblem((error as Error).message);
+      saved = false;
     }
     again();
     setSaving(false);
+    return saved;
   }
 
   return { saving, problem, change };
