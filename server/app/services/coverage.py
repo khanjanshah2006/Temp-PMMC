@@ -32,7 +32,7 @@ def set_covering(connection: Connection, event_id: int, member_ids: list[int]) -
     )
     connection.execute(
         "insert into team.event_coverage select %s, id from team.members"
-        " where id = any(%s::bigint[]) and left_at is null on conflict do nothing",
+        " where id = any(%s::bigint[]) and left_at is null for share on conflict do nothing",  # see remove_member
         [event_id, member_ids],
     )
     saved = connection.execute("select member_id from team.event_coverage where event_id = %s", [event_id]).fetchall()
