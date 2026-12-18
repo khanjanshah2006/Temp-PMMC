@@ -17,6 +17,9 @@ export type TeamEvent = {
   mailed_at: string | null;
 };
 
+/** The fest an event is part of: enough to name its day. */
+export type Fest = Pick<TeamEvent, "name" | "starts_on">;
+
 /** Another event that someone is covering at the same time. */
 export type Clash = { event_id: number | null; member_id: number; event: string; starts_on: string; start_time: string | null };
 
@@ -49,4 +52,4 @@ export const hours = (event: TeamEvent) =>
 export const dates = (event: Pick<TeamEvent, "starts_on" | "ends_on">) => [...new Set([event.starts_on, event.ends_on])].map(longDate).join(" to ");
 
 /** "Tarang'26, Day 1" */
-export const festDay = (fest: Pick<TeamEvent, "name" | "starts_on">, day: string) => `${fest.name}, Day ${daysBetween(fest.starts_on, day)}`;
+export const festDay = (fest: Fest, day: string) => `${fest.name}, Day ${daysBetween(fest.starts_on, day)}`;

@@ -12,6 +12,10 @@ export function Labelled({ text, optional, children }: { text: string; optional?
   );
 }
 
+/** A choice that looks like a button. Its radio or checkbox lies invisible over it. */
+export const pill = "press relative flex h-11 cursor-pointer items-center gap-2 rounded-full border border-(--line) px-4 outline-offset-2 outline-(--ac) has-checked:border-(--ac) has-checked:bg-(--here) has-checked:font-semibold has-focus-visible:outline-2";
+export const hidden = "absolute inset-0 cursor-pointer opacity-0";
+
 export type Option = [value: string, text: ReactNode];
 type ChoiceProps = { label: string; options: Option[]; name: string; value: string; onChange: (change: ChangeEvent<HTMLInputElement>) => void; required?: boolean };
 
@@ -22,8 +26,8 @@ export function Choice({ label, options, name, value, onChange, required }: Choi
       <legend className="mb-1 font-semibold">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([option, text]) => (
-          <label key={option} className="press relative flex h-11 cursor-pointer items-center gap-2 rounded-full border border-(--line) px-4 outline-offset-2 outline-(--ac) has-checked:border-(--ac) has-checked:bg-(--here) has-checked:font-semibold has-focus-visible:outline-2">
-            <input type="radio" className="absolute inset-0 cursor-pointer opacity-0" name={name} value={option} checked={value === option} onChange={onChange} required={required} />
+          <label key={option} className={pill}>
+            <input type="radio" className={hidden} name={name} value={option} checked={value === option} onChange={onChange} required={required} />
             {text}
           </label>
         ))}

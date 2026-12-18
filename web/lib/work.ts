@@ -1,5 +1,5 @@
 import { type CardOrDrive, holds, namesOf } from "./cards";
-import type { Member, TeamEvent } from "./events";
+import type { Fest, Member, TeamEvent } from "./events";
 
 export type Status = "pending" | "in_progress" | "uploaded";
 export type Part = { id: number; number: number | null; description: string; assignee: Member | null; status: Status };
@@ -7,7 +7,7 @@ export type Folder = { id: number; camera: string | null; label: string; parts: 
 
 /** An event with its folders. For a member: only their own parts. */
 export type EventWork = Pick<TeamEvent, "id" | "name" | "starts_on" | "ends_on" | "mailed_at"> & {
-  fest: Pick<TeamEvent, "name" | "starts_on"> | null;
+  fest: Fest | null;
   folders: Folder[];
 };
 
