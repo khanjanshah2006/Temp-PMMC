@@ -36,7 +36,7 @@ FOLDER_ORDER = "lower(camera) nulls last, lower(label)"  # Videos last
 def find_cameras() -> list[Camera]:
     with database.pool.connection() as connection:
         return connection.cursor(row_factory=class_row(Camera)).execute(
-            "select id, name from team.equipment where type = 'Camera' order by lower(name)"
+            "select id, name from team.equipment where type = 'Camera' and deleted_at is null order by lower(name)"
         ).fetchall()
 
 

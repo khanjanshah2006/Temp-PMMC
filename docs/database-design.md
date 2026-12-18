@@ -143,7 +143,7 @@ Cameras, SD cards, drives and bags each have their own name. Every other type is
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| name | text | Required. Never repeated, whatever the type, ignoring capitals, so search and moving never mix two items up **(changed, my call)** |
+| name | text | Required. Never repeated among items that are not deleted, whatever the type, ignoring capitals, so search and moving never mix two items up **(changed, my call)** |
 | type | choice | Camera, lens, battery, charger, SD card, drive, bag, flash, light, mic, filter, adapter, tripod, gimbal, other. Fixed once added |
 | deleted_at | date and time | Optional |
 
@@ -228,6 +228,7 @@ An event can be marked as mailed only when it is ready. If work is added later, 
 - Restored items that belong to a past member show a warning to reassign them.
 - An SD card with untransferred data cannot be deleted **(my call)**.
 - A bag or drive cannot be deleted while anything is inside it **(new, my call)**.
+- Removing some of a counted item, such as a battery that died, is a normal edit and is not kept for 30 days. Removing the last one deletes the item. A restored item comes back In storage **(new, my call)**.
 - Deleting a drive warns which events are on it. Deleting an event warns about data still on cards **(my call)**.
 - The last part of a folder cannot be deleted on its own.
 - Removing someone from coverage, or a card or drive from an event, is a normal edit and is not kept for 30 days.

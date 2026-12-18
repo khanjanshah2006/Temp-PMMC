@@ -4,6 +4,7 @@ import { Stepper } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { type Item, type Place, whereIs } from "@/lib/equipment";
 import type { Member } from "@/lib/events";
+import { useIsPmmc } from "@/lib/person";
 import { useChange, useLoad } from "@/lib/use-load";
 
 export type Moving = { item: Item; place: Place };
@@ -25,17 +26,26 @@ export function Holder({ items, item, place, move }: { items: Item[]; item: Item
 const open = (dialog: HTMLDialogElement | null) => dialog?.showModal();
 const spot = "press flex items-center justify-center gap-1 rounded-2xl border border-(--line) px-2 text-center text-xs aria-pressed:border-(--ac) aria-pressed:font-semibold";
 
-/** Asks where something is now. One tap on a place moves it there. */
+/** Asks where something is now. One tap on a place moves it there. The PMMC account can also delete it here. */
 export function MoveItem({ moving: { item, place }, items, close, again }: { moving: Moving; items: Item[]; close: () => void; again: () => void }) {
   const { data: team, failed: teamFailed } = useLoad<Member[]>("/members");
   const [quantity, setQuantity] = useState(place.quantity);
   const { saving, problem, change } = useChange(again);
+  const [deleting, setDeleting] = useState(false); // asking first
+  const isPmmc = useIsPmmc();
   const bag = item.type === "Bag";
+  const total = item.places.reduce((sum, { quantity }) => sum + quantity, 0);
+  const all = quantity === total; // taking the last ones deletes the item
   const named = (type: Item["type"]) => items.filter((other) => other.type === type);
 
   async function moveTo(member_id: number | null, inside_id: number | null) {
     const here = member_id === (place.member?.id ?? null) && inside_id === place.inside_id;
     if (here || (await change("POST", `/equipment/places/${place.id}/move`, { member_id, inside_id, quantity }))) close();
+  }
+
+  async function remove() {
+    if (await change("DELETE", `/equipment/places/${place.id}?quantity=${quantity}`)) close();
+    setDeleting(false);
   }
 
   const button = (key: string, on: boolean, member_id: number | null, inside_id: number | null, children: ReactNode, tall = false) => (
@@ -67,6 +77,20 @@ export function MoveItem({ moving: { item, place }, items, close, again }: { mov
         {!bag && holders("In a bag", "Bag")}
         {item.type === "SD card" && holders("In a drive's case", "Drive")}
         {problem && <p role="alert" className="mt-4 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
+        {isPmmc && (deleting ? (
+          <div className="mt-4 rounded-2xl bg-(--warn) p-3 text-(--warnt)">
+            <p className="font-semibold">{all ? `Delete ${item.name}?` : `Remove ${quantity} ${item.name}?`}</p>
+            <p>{all ? `You can restore it for 30 days.${item.type === "Drive" ? " Events stored on it will no longer show it." : ""}` : `For ones that are lost or broken. ${total - quantity} will be left.`}</p>
+            <div className="mt-2 flex justify-end gap-2">
+              <button onClick={() => setDeleting(false)} className="press-small">Keep it</button>
+              <button onClick={remove} disabled={saving} className="press-small">{all ? "Delete" : "Remove"}</button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 flex justify-end border-t border-(--line) pt-3">
+            <button onClick={() => setDeleting(true)} className="press-small">{all ? "Delete" : `Remove ${quantity}`}</button>
+          </div>
+        ))}
       </div>
     </dialog>
   );

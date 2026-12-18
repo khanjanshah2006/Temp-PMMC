@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from app.models.equipment import Item, Move, NewItem
-from app.services.equipment import add_item, find_equipment, move_item
+from app.services.equipment import add_item, find_equipment, move_item, remove_item
 from app.services.people import CurrentPerson, PmmcAccount
 
 router = APIRouter(prefix="/equipment", tags=["Equipment"])
@@ -23,3 +25,12 @@ def post_item(person: PmmcAccount, item: NewItem) -> None:
 def move(person: CurrentPerson, place_id: int, move: Move) -> None:
     """Anyone on the team moves items. Moving a bag or a drive moves what is inside it."""
     move_item(place_id, move)
+
+
+@router.delete("/places/{place_id}", status_code=204)
+def delete(person: PmmcAccount, place_id: int, quantity: Annotated[int, Query(ge=1)] = 1) -> None:
+    """Takes some away, like a battery that died. Taking the last one deletes the item: it can be restored for 30 days.
+
+    Refused for a bag or drive case with something inside, and for an SD card that still holds data.
+    """
+    remove_item(place_id, quantity)

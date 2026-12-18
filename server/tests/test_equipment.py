@@ -1,7 +1,7 @@
 import pytest
 
 from tests.conftest import login
-from tests.test_coverage import PMMC
+from tests.test_coverage import PMMC, add
 
 ASHA = login("asha@example.com")
 
@@ -104,3 +104,42 @@ def test_who_can_do_what(client, asha, gear):
     stranger = login("stranger@example.com")
     assert client.get("/api/equipment", headers=stranger).status_code == 403
     assert client.post(f"/api/equipment/places/{place}/move", json={}, headers=stranger).status_code == 403
+
+
+def test_deleting(client, asha, gear):
+    gear("R6 bag", "Bag")
+    gear("Pibox", "Drive")
+    ids = {item["name"]: item["id"] for item in client.get("/api/equipment", headers=ASHA).json()}
+    gear("L1", "SD card", inside_id=ids["Pibox"])
+    gear("Canon R6", "Camera", inside_id=ids["R6 bag"])
+    gear("LP-E6 battery", "Battery", quantity=3)
+    gear("LP-E6 battery", "Battery", quantity=1, member_id=asha)
+    ids = {item["name"]: item["id"] for item in client.get("/api/equipment", headers=ASHA).json()}
+    places = gear.ids()
+    remove = lambda name, quantity=1, who=PMMC: client.delete(f"/api/equipment/places/{places[name]}?quantity={quantity}", headers=who)
+
+    # One battery died: 2 are left in storage, and the one with Asha stays.
+    assert remove("LP-E6 battery").status_code == 204
+    assert gear.places()["LP-E6 battery"] == {"storage": 2, "Asha": 1}
+    assert remove("LP-E6 battery", 3).json()["detail"] == "Only 2 are there"
+    assert remove("LP-E6 battery", who=ASHA).status_code == 403
+
+    # Full bags, drive cases and cards with data are refused.
+    assert remove("R6 bag").json()["detail"] == "Take everything out of R6 bag first"
+    assert remove("Pibox").json()["detail"] == "Take everything out of Pibox first"
+    event = add(client).json()["id"]
+    client.put(f"/api/events/{event}/cards/{ids['L1']}", headers=ASHA)
+    assert remove("L1").json()["detail"] == "L1 still holds data. Transfer it first"
+    client.post(f"/api/events/{event}/cards/{ids['L1']}/transfer", json=[ids["Pibox"]], headers=ASHA)
+
+    # Emptied, everything goes. A deleted item is hidden everywhere, and its name is free again.
+    for name in ("L1", "Pibox", "Canon R6", "R6 bag"):
+        assert remove(name).status_code == 204, name
+    assert set(gear.places()) == {"LP-E6 battery"}
+    assert client.get("/api/cameras", headers=ASHA).json() == []
+    assert client.get("/api/cards-and-drives", headers=ASHA).json() == []
+    assert gear("Canon R6", "Camera").status_code == 204
+
+    # A page opened before cannot put anything in the deleted bag.
+    answer = client.post(f"/api/equipment/places/{gear.ids()['Canon R6']}/move", json={"inside_id": ids["R6 bag"]}, headers=ASHA)
+    assert answer.json()["detail"] == "This bag or drive does not exist"

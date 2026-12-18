@@ -27,6 +27,7 @@ def find_equipment() -> list[Item]:
                 order by places.id
             ) as places
             from team.equipment
+            where deleted_at is null
             order by lower(name)
             """
         ).fetchall()
@@ -39,7 +40,7 @@ def add_item(item: NewItem) -> None:
         row = connection.execute(
             """
             insert into team.equipment (name, type) values (%(name)s, %(type)s)
-            on conflict (lower(name)) do update set name = equipment.name
+            on conflict (lower(name)) where deleted_at is null do update set name = equipment.name
                 where equipment.type = excluded.type and excluded.type <> all(%(one_of_a_kind)s)
             returning id
             """,
@@ -54,21 +55,50 @@ def move_item(place_id: int, move: Move) -> None:
     """Takes some or all of what is in one place and puts it in another. The total never changes."""
     with saving() as connection:
         check_active(connection, move.member_id)
-        found = connection.execute(
-            "select equipment_id, quantity from team.equipment_places where id = %s for update", [place_id]
-        ).fetchone()
-        if not found:
-            raise HTTPException(409, "Someone has just moved it. Look where it is now")
-        equipment_id, there = found
-        if move.quantity > there:
-            raise HTTPException(422, f"Only {there} {'is' if there == 1 else 'are'} there")
-        if move.quantity == there:
-            connection.execute("delete from team.equipment_places where id = %s", [place_id])
-        else:
-            connection.execute(
-                "update team.equipment_places set quantity = quantity - %s where id = %s", [move.quantity, place_id]
-            )
+        equipment_id, _ = take(connection, place_id, move.quantity)
         put(connection, equipment_id, move)
+
+
+def remove_item(place_id: int, quantity: int) -> None:
+    """Takes some away, like a battery that died. Taking the last one deletes the item.
+
+    shortcut: an SD card or drive deleted a moment ago can still be added to an event from a page opened before.
+    It then stays hidden until restored. Only the PMMC account deletes, rarely, so this is left open.
+    """
+    with saving() as connection:
+        equipment_id, left_here = take(connection, place_id, quantity)
+        # Locked, so nothing can be moved into it meanwhile (see put).
+        name, = connection.execute(
+            "select name from team.equipment where id = %s for update", [equipment_id]
+        ).fetchone()
+        if left_here or connection.execute("select 1 from team.equipment_places where equipment_id = %s", [equipment_id]).fetchone():
+            return  # some are still somewhere
+        if connection.execute("select 1 from team.equipment_places where inside_id = %s", [equipment_id]).fetchone():
+            raise HTTPException(422, f"Take everything out of {name} first")
+        if connection.execute(
+            "select 1 from team.event_cards join team.events on events.id = event_id"
+            " where sd_card_id = %s and events.deleted_at is null",
+            [equipment_id],
+        ).fetchone():
+            raise HTTPException(422, f"{name} still holds data. Transfer it first")
+        connection.execute("update team.equipment set deleted_at = now() where id = %s", [equipment_id])
+
+
+def take(connection: Connection, place_id: int, quantity: int) -> tuple[int, int]:
+    """Takes some or all of what is at a place. Returns the item and how many are left there."""
+    found = connection.execute(
+        "select equipment_id, quantity from team.equipment_places where id = %s for update", [place_id]
+    ).fetchone()
+    if not found:
+        raise HTTPException(409, "Someone has just moved it. Look where it is now")
+    equipment_id, there = found
+    if quantity > there:
+        raise HTTPException(422, f"Only {there} {'is' if there == 1 else 'are'} there")
+    if quantity == there:
+        connection.execute("delete from team.equipment_places where id = %s", [place_id])
+    else:
+        connection.execute("update team.equipment_places set quantity = quantity - %s where id = %s", [quantity, place_id])
+    return equipment_id, there - quantity
 
 
 def put(connection: Connection, equipment_id: int, spot: Move) -> None:
@@ -76,7 +106,7 @@ def put(connection: Connection, equipment_id: int, spot: Move) -> None:
         """
         insert into team.equipment_places (equipment_id, type, quantity, member_id, inside_id, inside_type)
         select id, type, %(quantity)s, %(member_id)s, %(inside_id)s,
-            (select type from team.equipment where id = %(inside_id)s)
+            (select type from team.equipment where id = %(inside_id)s and deleted_at is null for share)
         from team.equipment where id = %(equipment_id)s
         on conflict (equipment_id, member_id, inside_id) do update
             set quantity = equipment_places.quantity + excluded.quantity
