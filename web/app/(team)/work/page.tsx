@@ -12,7 +12,7 @@ export default function Work() {
   const { data: events, failed, again } = useLive<EventWork[]>("/work"); // a member gets only their own
   const { data: items, failed: noItems } = useCardsAndDrives();
 
-  if (!events) return failed && <p role="alert" className="m-auto p-4 text-base">The work could not be loaded. Try again in a minute.</p>;
+  if (!events) return failed && <p role="alert" className="m-auto p-4 text-base">Couldn't load the work. Try again in a minute.</p>;
   return (
     <>
       {(failed || noItems) && <p role="alert" className="mx-2 mt-2 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt) md:mx-4 md:mt-4">This list may be old. Try again in a minute.</p>}

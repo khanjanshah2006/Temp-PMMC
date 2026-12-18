@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.models.equipment import Item, Move, NewItem
-from app.services.equipment import add_item, find_equipment, move_item, remove_item
+from app.models.equipment import Item, ItemForm, Move, NewItem
+from app.services.equipment import add_item, edit_item, find_equipment, move_item, remove_item
 from app.services.people import CurrentPerson, PmmcAccount
 
 router = APIRouter(prefix="/equipment", tags=["Equipment"])
@@ -19,6 +19,12 @@ def equipment(person: CurrentPerson) -> list[Item]:
 def post_item(person: PmmcAccount, item: NewItem) -> None:
     """Only the PMMC account adds equipment."""
     add_item(item)
+
+
+@router.put("/{item_id}", status_code=204)
+def put_item(person: PmmcAccount, item_id: int, item: ItemForm) -> None:
+    """Only the PMMC account renames an item or fixes its type."""
+    edit_item(item_id, item)
 
 
 @router.post("/places/{place_id}/move", status_code=204)

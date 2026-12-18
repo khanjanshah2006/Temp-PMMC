@@ -2,10 +2,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type SubmitEvent, useState } from "react";
 import { PickMembers } from "@/components/covering";
-import { Choice, Confirm, Labelled, main, type Option, second } from "@/components/form";
+import { Choice, Confirm, Labelled, main, type Option, Saved, second } from "@/components/form";
 import { save } from "@/lib/api";
 import { type CardOrDrive, namesOf } from "@/lib/cards";
-import { daysFrom, format, today } from "@/lib/dates";
+import { daysFrom, longDate, today } from "@/lib/dates";
 import { festDay, type TeamEvent, useEvents } from "@/lib/events";
 import { useLoad } from "@/lib/use-load";
 
@@ -95,45 +95,39 @@ export function EventForm({ event, start, again }: Props) {
       router.push(`/?day=${event!.starts_on}`);
     });
 
-  if (failed || own.failed) return <p role="alert" className="m-auto p-4 text-base">The form could not be opened. Try again in a minute.</p>;
+  if (failed || own.failed) return <p role="alert" className="m-auto p-4 text-base">Couldn't open the form. Try again in a minute.</p>;
   if (!events || (festId && !own.data)) return null;
 
   return (
     <main className="w-full p-2 md:p-4">
-      <div className="panel mx-auto max-w-[608px] p-4 md:p-6">
+      <div className="panel mx-auto max-w-[720px] p-4 md:p-5">
         {added ? (
-          <div role="status">
-            <h1 className="text-base font-semibold">{added.name} is saved{fest && ` in ${festDay(fest, added.starts_on)}`}</h1>
-            <div className="mt-4 flex flex-wrap gap-2">
+          <Saved title={`${added.name} is saved`} detail={fest && `It is in ${festDay(fest, added.starts_on)}.`}>
               <button onClick={() => again!(isFest ? String(added.id) : values.fest, isFest || fest ? added.starts_on : "")} className={second}>
                 {isFest ? "Add its events" : fest ? `Add another to ${fest.name}` : "Add another"}
               </button>
               <Link href={back} className={main}>Done</Link>
-            </div>
-          </div>
+          </Saved>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-5">
+          <form onSubmit={submit} className="flex flex-col gap-5 md:gap-4">
             <h1 className="text-xl font-semibold">{event ? `Edit ${event.is_fest ? "fest" : "event"}` : "Add event"}</h1>
             {!event && <Choice label="What is it?" options={[["event", "Event"], ["fest", "Fest"]]} {...field("kind")} />}
             {!isFest && fests.length > 0 && (
-              <div>
-                <Choice label="Is it part of a fest?" options={[["", "No fest"], ...fests.map((one): Option => [String(one.id), one.name])]} {...field("fest")} />
-                <p className="mt-2 text-xs text-(--tx2)">Choose a fest only if this is one of its events. Other events can be on the same days.</p>
-              </div>
+              <Choice label="Is it part of a fest?" options={[["", "No fest"], ...fests.map((one): Option => [String(one.id), one.name])]} {...field("fest")} />
             )}
-            <Labelled text="Name"><input className="field" required {...field("name")} /></Labelled>
-            <Labelled text="Venue"><input className="field" required {...field("venue")} /></Labelled>
+            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+              <Labelled text="Name"><input className="field" required {...field("name")} /></Labelled>
+              <Labelled text="Venue"><input className="field" required {...field("venue")} /></Labelled>
+            </div>
             {fest ? (
-              <Choice label="Which day?" required options={daysFrom(fest.starts_on, fest.ends_on).map((day, i) => [day, `Day ${i}, ${format(day, { weekday: "short", day: "numeric", month: "short" })}`])} {...field("from")} />
+              <Choice label="Which day?" required options={daysFrom(fest.starts_on, fest.ends_on).map((day, i) => [day, `Day ${i}, ${longDate(day)}`])} {...field("from")} />
             ) : (
               <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
                 <Labelled text={isFest ? "First day" : "Date"}><input type="date" className="field" required min={earliest} {...field("from")} /></Labelled>
                 <Labelled text="Last day" optional={!isFest}><input type="date" className="field" required={isFest} min={values.from || earliest} {...field("to")} /></Labelled>
               </div>
             )}
-            {isFest ? (
-              <p className="text-(--tx2)">The first day is Day 0. {event ? "If both dates move by the same number of days, its events move too." : "Add its events after saving."}</p>
-            ) : (
+            {!isFest && (
               <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
                 <Labelled text="Starts" optional={lastDay > values.from}><input type="time" className="field" required={lastDay === values.from || !!values.ends} {...field("starts")} /></Labelled>
                 <Labelled text="Ends" optional>
@@ -160,7 +154,7 @@ export function EventForm({ event, start, again }: Props) {
       {event && asking && (
         <Confirm title={`Delete ${event.name}?`} yes="Delete" action={remove} close={() => setAsking(false)}>
           {inside.length > 0 && `Its ${inside.length === 1 ? "event goes" : `${inside.length} events go`} with it. `}
-          {!items ? "Its SD cards could not be checked. " : full.length > 0 && `${namesOf(full)} still ${full.length === 1 ? "holds" : "hold"} its photos or videos. `}
+          {!items ? "Couldn't check its SD cards. " : full.length > 0 && `${namesOf(full)} still ${full.length === 1 ? "holds" : "hold"} its photos or videos. `}
           You can restore {inside.length ? "everything" : "it"} for 30 days.
         </Confirm>
       )}

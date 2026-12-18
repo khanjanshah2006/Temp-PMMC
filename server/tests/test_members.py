@@ -25,16 +25,24 @@ def test_adding_and_changing_members(client):
     }
     assert client.get("/api/me", headers=ASHA).status_code == 200  # can log in at once
     assert add_member(client, "Bela", as_=ASHA).status_code == 403
-    assert add_member(client, "Bela", "asha@example.com").json()["detail"].startswith("This Google account is already")
+    assert add_member(client, "Bela", "asha@example.com").json()["detail"].startswith("This student ID is already")
     assert add_member(client, "Bela", "club@example.com").json()["detail"].startswith("This is the PMMC account")
     assert add_member(client, " ", "b@example.com").json()["detail"] == "Add a name"
-    assert add_member(client, "Bela", "bela").json()["detail"].startswith("Check the Google account")
+    assert add_member(client, "Bela", "bela").json()["detail"]== "Check the student ID"
 
     changed = {"name": "Asha K", "email": "ak@example.com", "role": "Core member"}
     assert client.put(f"/api/members/{asha['id']}", json=changed, headers=PMMC).status_code == 204
     assert team(client)["Asha K"]["email"] == "ak@example.com"
     assert client.get("/api/me", headers=ASHA).status_code == 403  # the old account is out
     assert client.put("/api/members/0", json=changed, headers=PMMC).status_code == 404
+
+
+def test_team_order(client):
+    for name, id_, role in [("Esha", "202301005", "Core member"), ("Dev", "202301001", "Dy. Convenor"),
+                            ("Chirag", "202301002", "Core member"), ("Bela", "202301009", "Convenor")]:
+        add_member(client, name, f"{id_}@dau.ac.in", role)
+    assert list(team(client)) == ["Bela", "Dev", "Chirag", "Esha"]
+    assert [m["name"] for m in client.get("/api/members", headers=PMMC).json()] == ["Bela", "Dev", "Chirag", "Esha"]
 
 
 def test_removing_waits_for_handing_over(client, db):

@@ -1,20 +1,14 @@
 "use client";
 
-import type { PointerEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Lens } from "./lens";
 import { ThemeButton } from "./theme-button";
 import "./login-glass.css";
 
-// The light on the glass follows the pointer.
-function follow({ currentTarget: screen, clientX, clientY }: PointerEvent<HTMLElement>) {
-  screen.style.setProperty("--mx", String((clientX / innerWidth) * 2 - 1));
-  screen.style.setProperty("--my", String((clientY / innerHeight) * 2 - 1));
-}
-
 /** The glass card with the club's logo, in the middle of the page. */
 export function LoginGlass({ children }: { children: ReactNode }) {
   return (
-    <div className="login flex min-h-dvh flex-col" onPointerMove={follow}>
+    <div className="login flex min-h-svh flex-col">
       <div aria-hidden className="scene">
         <div className="wall" />
       </div>

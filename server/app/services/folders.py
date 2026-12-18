@@ -74,7 +74,7 @@ def delete_folder(folder_id: int) -> None:
 def split_folder(folder_id: int) -> None:
     with saving() as connection:
         if lock_folder(connection, folder_id) is None:
-            raise HTTPException(422, "One person sorts all the videos, so this folder cannot be split")
+            raise HTTPException(422, "Videos can't be split. One person sorts them all")
         connection.execute("insert into team.parts (folder_id) values (%s)", [folder_id])
 
 
@@ -124,7 +124,7 @@ def lock_folder(connection: Connection, folder_id: int) -> int | None:
         [folder_id],
     ).fetchone()
     if not found:
-        raise HTTPException(404, "This folder does not exist, or was removed")
+        raise HTTPException(404, "Can't find this folder. It may have been removed")
     return found[0]
 
 
@@ -141,7 +141,7 @@ def lock_part(connection: Connection, part_id: int) -> tuple[int, int | None]:
         [part_id],
     ).fetchone()
     if not found:
-        raise HTTPException(404, "This part does not exist, or was removed")
+        raise HTTPException(404, "Can't find this part. It may have been removed")
     return found
 
 

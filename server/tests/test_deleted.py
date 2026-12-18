@@ -55,7 +55,7 @@ def test_folders_and_parts(client, ids):
     client.delete(f"/api/folders/{folder['id']}", headers=PMMC)
     assert deleted(client) == [("folder", "R10, stage", "Folder", "Battle of Bands")]
     add_folder(client, event, ids["R10"], "Stage")  # the same folder again, meanwhile
-    assert restore(client, "folder", folder["id"]).json()["detail"].startswith("This folder is already added")
+    assert restore(client, "folder", folder["id"]).json()["detail"].startswith("This folder is already there")
 
 
 def test_equipment_comes_back_in_storage(client, db):
@@ -68,7 +68,7 @@ def test_equipment_comes_back_in_storage(client, db):
     assert client.post(f"/api/equipment/places/{place}/move", json={}, headers=PMMC).status_code == 409  # a page opened before
 
     client.post("/api/equipment", json={"name": "lp-e6", "type": "Battery"}, headers=PMMC)
-    assert restore(client, "equipment", item["id"]).json()["detail"] == "Another item has this name now. Give this one a new name"
+    assert restore(client, "equipment", item["id"]).json()["detail"] == "Another item of this type has this name. Choose another name"
     assert restore(client, "equipment", item["id"], " LP-E6 old ").status_code == 204
     back = next(one for one in client.get("/api/equipment", headers=ASHA).json() if one["id"] == item["id"])
     assert (back["name"], [(spot["member"], spot["inside_id"], spot["quantity"]) for spot in back["places"]]) == ("LP-E6 old", [(None, None, 3)])

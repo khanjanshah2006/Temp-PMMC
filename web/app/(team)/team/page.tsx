@@ -7,7 +7,7 @@ import { Confirm, second } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { api, auth } from "@/lib/api";
 import { useIsPmmc } from "@/lib/person";
-import { type Deleted, hasText, type TeamMember, toHandOver, useTeam } from "@/lib/team";
+import { type Deleted, studentId, type TeamMember, toHandOver, useTeam } from "@/lib/team";
 import { useChange, useLive } from "@/lib/use-load";
 
 const small = "text-xs text-(--tx2)";
@@ -33,7 +33,7 @@ export default function Team() {
   const [backup, setBackup] = useState(""); // what the backup button is doing
   const isPmmc = useIsPmmc();
 
-  if (!team.data || !deleted.data) return (team.failed || deleted.failed) && <p role="alert" className="m-auto p-4 text-base">This page could not be loaded. Try again in a minute.</p>;
+  if (!team.data || !deleted.data) return (team.failed || deleted.failed) && <p role="alert" className="m-auto p-4 text-base">Couldn't load this page. Try again in a minute.</p>;
 
   const active = team.data.filter(({ left_at }) => !left_at);
   const past = team.data.filter(({ left_at }) => left_at);
@@ -56,7 +56,7 @@ export default function Team() {
   async function download() {
     setBackup("Making the backup…");
     const answer = await api("/backup").catch(() => null);
-    if (!answer?.ok) return setBackup("The backup could not be made. Try again in a minute.");
+    if (!answer?.ok) return setBackup("Couldn't make the backup. Try again in a minute.");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(await answer.blob());
     link.download = answer.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1] ?? "PMMC backup.xlsx";
@@ -81,37 +81,27 @@ export default function Team() {
           <h2 className="text-base font-semibold">Core team</h2>
           {isPmmc && <Link href="/team/new" aria-label="Add member" className="press-main grid size-11 place-items-center rounded-full md:hidden"><Icon name="plus" /></Link>}
         </div>
-        {active.map((member) => {
-          const has = hasText(member) || "Nothing";
-          const work = member.work ? `${member.work} to finish` : "Nothing to do";
-          const covering = `${member.covering} upcoming`;
-          return (
-            <div key={member.id} className="flex items-center gap-3 border-t border-(--line) py-3 md:grid md:min-h-16 md:grid-cols-[24px_minmax(0,3fr)_minmax(0,3fr)_88px_88px_auto] md:py-2">
-              <Face name={member.name} />
-              <span className="min-w-0 flex-1">
-                <b>{member.name}</b> <span className={small}>{member.role}</span>
-                <span className={`block truncate ${small} max-md:hidden`}>{member.email}</span>
-                <span className={`block ${small} md:hidden`}>Has: {has}</span>
-                <span className={`block ${small} md:hidden`}>{work}, {covering}</span>
+        {active.map((member) => (
+          <div key={member.id} className={`${row} min-h-16`}>
+            <Face name={member.name} />
+            <span className="min-w-0 flex-1">
+              <b>{member.name}</b> <span className={small}>{member.role}</span>
+              <span className={`block truncate ${small}`}>{studentId(member.email)}</span>
+            </span>
+            {isPmmc && (
+              <span className="flex gap-2">
+                <Link href={`/team/${member.id}/edit`} aria-label={`Edit ${member.name}`} className="press-small grid place-items-center">Edit</Link>
+                <button onClick={() => (setDone(""), setAsking(member))} aria-label={`Remove ${member.name}`} className="press-small">Remove</button>
               </span>
-              {[["Has", has], ["Work", work], ["Covering", covering]].map(([label, text]) => (
-                <span key={label} className="min-w-0 max-md:hidden"><span className={`block ${small}`}>{label}</span>{text}</span>
-              ))}
-              {isPmmc && (
-                <span className="flex gap-2">
-                  <Link href={`/team/${member.id}/edit`} aria-label={`Edit ${member.name}`} className="press-small grid place-items-center">Edit</Link>
-                  <button onClick={() => (setDone(""), setAsking(member))} aria-label={`Remove ${member.name}`} className="press-small">Remove</button>
-                </span>
-              )}
-            </div>
-          );
-        })}
+            )}
+          </div>
+        ))}
       </section>
 
       <aside className="flex flex-[30_1_304px] flex-col gap-4">
         <section className="panel px-4 pt-4 pb-1">
           <h2 className="text-base font-semibold">Deleted items</h2>
-          <p className={`mb-3 ${small}`}>Kept for 30 days, then erased for good</p>
+          <p className={`mb-3 ${small}`}>You can restore them for 30 days</p>
           {!deleted.data.length && <p className="mb-3 text-(--tx2)">Nothing to restore</p>}
           {deleted.data.map((item) => (
             <div key={`${item.kind} ${item.id}`} className="border-t border-(--line)">
@@ -142,7 +132,7 @@ export default function Team() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{member.name}</span>
                     <span className={`block ${small}`}>Left on {day(member.left_at!)}</span>
-                    {left.length > 0 && <span className="mt-1 block rounded-xl bg-(--warn) px-2 py-1 text-xs text-(--warnt)">Still has {left.map(({ text }) => text).join(", ")}. Hand over to someone on the team</span>}
+                    {left.length > 0 && <span className="-mx-2 mt-1 block rounded-xl bg-(--warn) px-2 py-1 text-xs text-(--warnt)">Still has {left.map(({ text }) => text).join(", ")}. Hand over to someone on the team</span>}
                   </span>
                   {isPmmc && <button onClick={() => act(`/members/${member.id}/back`, `${member.name} is back on the team`)} disabled={saving} aria-label={`Bring back ${member.name}`} className="press-small">Bring back</button>}
                 </div>
@@ -154,7 +144,7 @@ export default function Team() {
         {isPmmc && (
           <section className="panel p-4">
             <h2 className="text-base font-semibold">Backup</h2>
-            <p className="mb-3 text-(--tx2)">Save all records as a spreadsheet. Photos and videos are not included.</p>
+            <p className="mb-3 text-(--tx2)">Every record in one spreadsheet. Photos and videos aren't in it.</p>
             <button onClick={download} disabled={!!backup && backup.endsWith("…")} className={`${second} w-full justify-center`}>Download backup</button>
             {backup && <p role="status" className={`mt-2 ${small}`}>{backup}</p>}
           </section>
@@ -167,7 +157,7 @@ export default function Team() {
         <dialog ref={(dialog) => dialog?.showModal()} onClose={() => setAsking(undefined)} aria-labelledby="blocked" className="m-auto bg-transparent p-4 text-(--tx) backdrop:bg-black/30 backdrop:backdrop-blur-sm">
           <form method="dialog" className="panel popup w-104 max-w-full p-5">
             <h2 id="blocked" className="text-base font-semibold">{asking.name} can&apos;t be removed yet</h2>
-            <p className="mt-1 text-(--tx2)">Hand these over to someone else first. Finished work stays under their name.</p>
+            <p className="mt-1 text-(--tx2)">Hand these over to someone first.</p>
             <div className="mt-3">
               {handOver!.map(({ what, text, href }) => (
                 <div key={what} className={row}>
@@ -182,7 +172,7 @@ export default function Team() {
       )}
       {asking && !handOver!.length && (
         <Confirm title={`Remove ${asking.name}?`} yes="Remove" close={() => setAsking(undefined)} action={() => act(`/members/${asking.id}/remove`, `${asking.name} was removed`)}>
-          They can no longer log in. Finished work stays under their name, and you can bring them back.
+          They won't be able to log in. You can bring them back later.
         </Confirm>
       )}
     </main>

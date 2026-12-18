@@ -29,13 +29,11 @@ def db(client, monkeypatch):
     public = jwt.algorithms.ECAlgorithm.to_jwk(OUR_KEY.public_key(), as_dict=True)
     monkeypatch.setattr(security.keys, "fetch_data", lambda: {"keys": [public | {"kid": "ours"}]})
     with database.pool.connection() as connection:
-        connection.autocommit = True
         connection.execute(
             "truncate team.members, team.events, team.event_coverage, team.equipment,"
             " team.event_cards, team.event_drives, team.folders, team.parts, team.equipment_places"
         )
         yield connection
-        connection.autocommit = False
 
 
 def login(address, key=OUR_KEY, kid="ours", **changes):

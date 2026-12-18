@@ -89,8 +89,7 @@ RESTORE = {
 def find_deleted() -> list[Deleted]:
     """What can still be restored, newest first. Anything older is erased for good first."""
     with database.pool.connection() as connection:
-        for statement in ERASE:
-            connection.execute(statement)
+        connection.execute(";".join(ERASE))  # one trip; statements sent together run all or none
         return connection.cursor(row_factory=class_row(Deleted)).execute(DELETED).fetchall()
 
 
@@ -100,7 +99,7 @@ def restore(kind: Kind, item_id: int, name: str | None) -> None:
         if kind == "event":
             check_cards(connection, item_id)
         if not connection.execute(RESTORE[kind], {"id": item_id, "name": name}).fetchone():
-            raise HTTPException(404, "This cannot be restored. It may be restored already, or erased")
+            raise HTTPException(404, "Can't restore this. Someone may have restored it already, or it was erased")
 
 
 def check_cards(connection: Connection, event_id: int) -> None:

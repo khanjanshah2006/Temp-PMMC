@@ -40,7 +40,7 @@ def mark_mailed(event_id: int) -> None:
             [event_id],
         ).fetchone()
         if not ready:
-            raise HTTPException(422, "Everything has to be uploaded before the event is marked as mailed")
+            raise HTTPException(422, "Upload everything before marking it as mailed")
         connection.execute("update team.events set mailed_at = coalesce(mailed_at, now()) where id = %s", [event_id])
 
 

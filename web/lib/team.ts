@@ -2,6 +2,10 @@ import { useLive } from "./use-load";
 
 export const ROLES = ["Convenor", "Dy. Convenor", "Core member"] as const;
 
+/** Every member logs in with their university account: student ID, then this. */
+export const DOMAIN = "@dau.ac.in";
+export const studentId = (email: string) => email.replace(DOMAIN, "");
+
 export type TeamMember = {
   id: number;
   name: string;
@@ -24,7 +28,7 @@ export const hasText = ({ has }: TeamMember) => (has.length > 2 ? count(has.leng
 
 /** What someone has to hand over before they can leave. Empty when nothing. */
 export const toHandOver = (member: TeamMember) => [
-  ...(member.has.length ? [{ what: "Equipment", text: hasText(member), href: "/equipment" }] : []),
+  ...(member.has.length ? [{ what: "Inventory", text: hasText(member), href: "/inventory" }] : []),
   ...(member.work ? [{ what: "Unfinished work", text: `${count(member.work, "part")} to finish`, href: "/work" }] : []),
   ...(member.covering ? [{ what: "Upcoming events", text: `${count(member.covering, "event")} to cover`, href: "/" }] : []),
 ];

@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { save } from "@/lib/api";
 import { type CardOrDrive, holds, namesOf, type StoredEvent } from "@/lib/cards";
+import { CardTag } from "./card-tag";
 
 type Shown = Pick<StoredEvent, "id" | "name">;
 
@@ -31,7 +32,7 @@ export function WaitingCard({ event, card, drives, done, children }: Props) {
   return (
     <div className="border-t border-(--line) py-2">
       <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="min-w-20 rounded-lg bg-(--warn) px-2 py-1 text-center font-semibold text-(--warnt)">{card.name}</span>
+        <CardTag name={card.name} big />
         <span className="min-w-0 flex-1">{children}</span>
         <button onClick={() => (setChosen(chosen ? undefined : drives.filter((drive) => holds(drive, event)).map(({ id }) => id)), setProblem(""))} aria-expanded={!!chosen} aria-label={`Mark ${card.name} as transferred, ${event.name}`} className="press-small text-center max-md:basis-full">
           {chosen ? "Cancel" : "Mark as transferred"}
@@ -42,7 +43,7 @@ export function WaitingCard({ event, card, drives, done, children }: Props) {
           <fieldset>
             <legend className="mb-1 font-semibold">Which drive is it on now?</legend>
             {drives.map(({ id, name }) => (
-              <label key={id} className="press flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3 font-semibold md:h-10">
+              <label key={id} className="press -mx-3 flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3 font-semibold md:h-10">
                 <input type="checkbox" className="size-5 accent-(--ac)" checked={chosen.includes(id)} onChange={({ target }) => setChosen(target.checked ? [...chosen, id] : chosen.filter((other) => other !== id))} />
                 {name}
               </label>

@@ -35,7 +35,7 @@ export function FestPage({ fest }: { fest: TeamEvent }) {
         {toCover > 0 && <span className={badge}>{toCover} to cover</span>}
         {twice > 0 && <span className={badge}>{twice === 1 ? "1 person" : `${twice} people`} on two events at once</span>}
       </EventHeader>
-      {(failed || clashes.failed || team.failed) && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">Some of this fest could not be loaded. Try again in a minute.</p>}
+      {(failed || clashes.failed || team.failed) && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">Couldn't load all of this fest. Try again in a minute.</p>}
       <div className="grid items-start gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         {inside && daysFrom(fest.starts_on, fest.ends_on).map((day, i) => {
           const today = inside.filter((event) => event.starts_on === day);
@@ -45,8 +45,8 @@ export function FestPage({ fest }: { fest: TeamEvent }) {
               {today.length === 0 && <p className="border-t border-(--line) py-3 text-(--tx2)">No events yet</p>}
               {today.map((event) => (
                 <article key={event.id} className="border-t border-(--line) py-3">
-                  <Link href={`/events/${event.id}`} className="block rounded-xl">
-                    <h3 className="font-semibold underline">{event.name}</h3>
+                  <Link href={`/events/${event.id}`} className="group block rounded-xl">
+                    <h3 className="font-semibold group-hover:underline">{event.name}</h3>
                     <p className="text-xs text-(--tx2)">{[hours(event), event.venue].filter(Boolean).join(", ")}</p>
                   </Link>
                   <div className="mt-1 text-xs">

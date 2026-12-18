@@ -15,7 +15,7 @@ INDIA = ZoneInfo("Asia/Kolkata")
 def make_backup() -> bytes:
     """Deleted items are included, with the time they were deleted, while they can still be restored."""
     book = Workbook(write_only=True)
-    with database.pool.connection() as connection:
+    with database.pool.connection() as connection, connection.transaction():
         # One moment for all tables, so a change while this runs never shows half done.
         connection.execute("set transaction isolation level repeatable read, read only")
         tables = connection.execute("select tablename from pg_tables where schemaname = 'team' order by tablename")

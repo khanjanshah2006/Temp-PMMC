@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type SubmitEvent, useState } from "react";
-import { hidden, Labelled, main, pill, second } from "@/components/form";
+import { hidden, Labelled, main, pill, Saved, second } from "@/components/form";
 import { save } from "@/lib/api";
 import { useCardsAndDrives } from "@/lib/cards";
 import { today } from "@/lib/dates";
@@ -30,25 +30,19 @@ export function OldEventForm({ again }: { again: () => void }) {
     setSaving(false);
   }
 
-  if (!drives) return failed && <p role="alert" className="m-auto p-4 text-base">The form could not be opened. Try again in a minute.</p>;
+  if (!drives) return failed && <p role="alert" className="m-auto p-4 text-base">Couldn't open the form. Try again in a minute.</p>;
 
   return (
     <main className="w-full p-2 md:p-4">
-      <div className="panel mx-auto max-w-[608px] p-4 md:p-6">
+      <div className="panel mx-auto max-w-[720px] p-4 md:p-5">
         {saved ? (
-          <div role="status">
-            <h1 className="text-base font-semibold">{values.name.trim()} is saved</h1>
-            <div className="mt-4 flex flex-wrap gap-2">
+          <Saved title={`${values.name.trim()} is saved`}>
               <button onClick={again} className={second}>Add another</button>
               <Link href={back} className={main}>Done</Link>
-            </div>
-          </div>
+          </Saved>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-5">
-            <div>
-              <h1 className="text-xl font-semibold">Add old event</h1>
-              <p className="mt-1 text-(--tx2)">For events from before this site, so you can find their data later.</p>
-            </div>
+          <form onSubmit={submit} className="flex flex-col gap-5 md:gap-4">
+            <h1 className="text-xl font-semibold">Add old event</h1>
             <Labelled text="Name"><input required className="field" placeholder="Garba Night" value={values.name} onChange={({ target }) => setValues({ ...values, name: target.value })} /></Labelled>
             <Labelled text="Date"><input required type="date" max={today()} className="field" value={values.date} onChange={({ target }) => setValues({ ...values, date: target.value })} /></Labelled>
             <fieldset>
@@ -61,7 +55,6 @@ export function OldEventForm({ again }: { again: () => void }) {
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-(--tx2)">Pick more than one if there are copies</p>
             </fieldset>
             {problem && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
             <div className="flex flex-wrap justify-end gap-2 border-t border-(--line) pt-4">

@@ -13,7 +13,7 @@ const menu = [
   { href: "/", name: "Calendar", icon: "calendar" },
   { href: "/work", name: "Work", icon: "photo" },
   { href: "/cards", name: "Cards and drives", icon: "card" },
-  { href: "/equipment", name: "Equipment", icon: "camera" },
+  { href: "/inventory", name: "Inventory", icon: "camera" },
 ] as const;
 
 /** Around every page of the team area: checks the login, then shows the menu and the page. */
@@ -25,14 +25,20 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
   const here = settings ? undefined : (menu.find(({ href }) => href !== "/" && path.startsWith(href)) ?? menu[0]); // event pages belong to the calendar
 
   useEffect(() => {
-    load<Person>("/me").then(setPerson, () => setFailed(true));
+    // Who logged in last time, so the page can load its data now instead of after /me.
+    const known = sessionStorage.person;
+    if (known) setPerson(JSON.parse(known));
+    load<Person>("/me").then(
+      (me) => (setPerson(me), (sessionStorage.person = JSON.stringify(me))),
+      () => setFailed(true),
+    );
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col text-sm text-(--tx) max-md:pb-20">
+    <div className="flex min-h-svh flex-col text-sm text-(--tx) max-md:pb-20">
       <div aria-hidden className="fixed inset-0 -z-10 bg-[url(/wall-light.webp)] bg-cover bg-center dark:bg-[url(/wall-dark.webp)]" />
-      {failed && <p role="alert" className="m-auto p-4 text-base">The site cannot be reached right now. Try again in a minute.</p>}
-      {person && (
+      {failed && <p role="alert" className="m-auto p-4 text-base">Can't reach the site right now. Try again in a minute.</p>}
+      {person && !failed && (
         <PersonContext value={person}>
           <header className="panel sticky top-2 z-40 mx-2 mt-2 flex items-center gap-2 rounded-full! p-2 md:top-4 md:mx-4 md:mt-4">
             <span className="px-3 text-base font-semibold md:hidden">{here?.name ?? "Team and settings"}</span>
@@ -52,7 +58,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
           <nav aria-label="Main" className="panel fixed inset-x-2 bottom-2 z-40 flex gap-1 rounded-full! p-1 md:hidden">
             {menu.map((page) => (
               <Link key={page.href} href={page.href} aria-current={page === here ? "page" : undefined} className="press flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-full text-xs aria-[current=page]:bg-(--here) aria-[current=page]:font-semibold">
-                <Icon name={page.icon} /> {page.name}
+                <Icon name={page.icon} /> {page.name.split(" ")[0]}
               </Link>
             ))}
           </nav>

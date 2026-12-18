@@ -5,6 +5,9 @@ from app.core import config, database
 from app.models.member import Member, MemberForm, TeamMember
 from app.services.events import saving
 
+# Convenor first, then Dy. Convenor, then by student ID (the part of the email before @).
+ORDER = "array_position(array['Convenor', 'Dy. Convenor'], role), split_part(email, '@', 1), id"
+
 TEAM = """
     select id, name, role, email, left_at,
         array(
@@ -31,13 +34,13 @@ def find_members() -> list[Member]:
     """The active members. Past members stay on their events but cannot be chosen for new ones."""
     with database.pool.connection() as connection:
         return connection.cursor(row_factory=class_row(Member)).execute(
-            "select id, name from team.members where left_at is null order by name"
+            f"select id, name from team.members where left_at is null order by {ORDER}"
         ).fetchall()
 
 
 def find_team() -> list[TeamMember]:
     with database.pool.connection() as connection:
-        return connection.cursor(row_factory=class_row(TeamMember)).execute(TEAM + " order by name, id").fetchall()
+        return connection.cursor(row_factory=class_row(TeamMember)).execute(TEAM + f" order by {ORDER}").fetchall()
 
 
 def add_member(member: MemberForm) -> None:
@@ -85,8 +88,8 @@ def bring_back(member_id: int) -> None:
 
 def check_not_pmmc(member: MemberForm) -> None:
     if member.email.lower() == config.PMMC_EMAIL:
-        raise HTTPException(422, "This is the PMMC account. It can always log in, so it is not on the team list")
+        raise HTTPException(422, "This is the PMMC account. It can always log in, so don't add it")
 
 
 def not_found() -> HTTPException:
-    return HTTPException(404, "This member does not exist")
+    return HTTPException(404, "Can't find this member")

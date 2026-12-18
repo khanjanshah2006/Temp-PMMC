@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Confirm } from "@/components/form";
+import { StillOn } from "@/components/card-tag";
 import { Icon } from "@/components/icon";
-import { type CardOrDrive, type StoredEvent, namesOf } from "@/lib/cards";
-import { format } from "@/lib/dates";
+import { type CardOrDrive, type StoredEvent } from "@/lib/cards";
+import { longDate } from "@/lib/dates";
 import { festDay } from "@/lib/events";
 import { useIsPmmc } from "@/lib/person";
 import { useChange } from "@/lib/use-load";
@@ -15,7 +16,7 @@ function storedEvents(items: CardOrDrive[]) {
   const found = new Map<number, Found>();
   for (const item of items) {
     for (const event of item.events) {
-      const when = [format(event.starts_on, { day: "numeric", month: "long", year: "numeric" }), event.fest && festDay(event.fest, event.starts_on)].filter(Boolean).join(", ");
+      const when = [longDate(event.starts_on), event.fest && festDay(event.fest, event.starts_on)].filter(Boolean).join(", ");
       if (!found.has(event.id)) found.set(event.id, { ...event, when, cards: [], drives: [] });
       found.get(event.id)![item.type === "SD card" ? "cards" : "drives"].push(item);
     }
@@ -35,7 +36,7 @@ export function FindData({ items, again, where }: { items: CardOrDrive[]; again:
   const [deleting, setDeleting] = useState<Found>();
 
   const events = storedEvents(items);
-  const hits = events.filter(({ name, when, drives }) => plain(`${name} ${when}`).includes(plain(query.trim())) && (!drive || drives.some(({ id }) => id === drive)));
+  const hits = events.filter(({ name, when, starts_on, drives }) => plain(`${name} ${when} ${starts_on.slice(0, 4)}`).includes(plain(query.trim())) && (!drive || drives.some(({ id }) => id === drive)));
   const shown = all || query || drive ? hits : hits.slice(0, 6);
 
   return (
@@ -46,23 +47,23 @@ export function FindData({ items, again, where }: { items: CardOrDrive[]; again:
           <Icon name="search" className="size-5 text-(--tx2)" />
           <input type="search" value={query} onChange={({ target }) => setQuery(target.value)} aria-label="Search an event or year" placeholder="Search an event or year" className="size-full min-w-0 bg-transparent outline-none placeholder:text-(--tx2)" />
         </label>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1 max-md:-mx-3">
           {[undefined, ...items.filter(({ type }) => type === "Drive")].map((one) => (
             <button key={one?.id ?? 0} onClick={() => setDrive(one?.id)} aria-pressed={drive === one?.id} className="press h-11 rounded-full px-3 aria-pressed:bg-(--here) aria-pressed:font-semibold md:h-9">{one?.name ?? "All drives"}</button>
           ))}
         </div>
       </div>
       {problem && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
-      {!hits.length && <p className="mb-3 text-(--tx2)">{events.length ? "No event found" : "Events appear here once their SD cards or drives are added"}</p>}
+      {!hits.length && <p className="mb-3 text-(--tx2)">{events.length ? "No event found" : "Add SD cards or drives to an event to find it here"}</p>}
       {shown.map((event) => (
         <div key={event.id} className="grid min-h-14 items-center gap-x-4 gap-y-1 border-t border-(--line) py-2 md:grid-cols-[5fr_8fr]">
           <span className="min-w-0">
-            {event.is_old ? <span className="block font-semibold">{event.name}</span> : <Link href={`/events/${event.id}`} className="block font-semibold underline">{event.name}</Link>}
+            {event.is_old ? <span className="block font-semibold">{event.name}</span> : <Link href={`/events/${event.id}`} className="block font-semibold hover:underline">{event.name}</Link>}
             <span className="block text-xs text-(--tx2)">{event.when}</span>
           </span>
           <span className="flex flex-wrap items-center gap-x-8 gap-y-1">
             {event.drives.map(({ id, name }) => <span key={id}><span className="font-semibold">{name}</span>{where(id) && `, ${where(id)}`}</span>)}
-            {event.cards.length > 0 && <span className="text-xs text-(--warnt)">Still on {namesOf(event.cards)}</span>}
+            {event.cards.length > 0 && <StillOn cards={event.cards} />}
             {isPmmc && event.is_old && <button onClick={() => setDeleting(event)} disabled={saving} aria-label={`Delete ${event.name}`} className="press-small ml-auto">Delete</button>}
           </span>
         </div>

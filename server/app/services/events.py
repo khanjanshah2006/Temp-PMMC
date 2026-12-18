@@ -30,27 +30,27 @@ PROBLEMS = {
     "dates_in_order": "The last day is before the first day",
     "one_day_event_has_a_start_time": "Add a start time",
     "end_time_needs_a_start_time": "Add a start time",
-    "no_fest_inside_a_fest": "A fest cannot be part of another fest",
+    "no_fest_inside_a_fest": "A fest can't be part of another fest",
     "events_parent_event_id_fkey": NOT_IN_FEST,
     "event_within_its_fest": NOT_IN_FEST,
     "fest_includes_its_events": "Some of its events are outside these dates",
-    "must_be_an_sd_card": "This SD card does not exist",
-    "must_be_a_drive": "This drive does not exist",
-    "must_be_a_camera": "This camera does not exist",
+    "must_be_an_sd_card": "Can't find this SD card",
+    "must_be_a_drive": "Can't find this drive",
+    "must_be_a_camera": "Can't find this camera",
     "videos_have_no_label": "The Videos folder has no label",
-    "same_folder_twice": "This folder is already added. Only folders of a camera can be added twice, with different labels",
-    "started_work_has_someone": "Choose who does this work first. Work that has started needs a person",
+    "same_folder_twice": "This folder is already there. To add a second one for the same camera, give it a label",
+    "started_work_has_someone": "Choose who does this work first",
     "equipment_name_check": "Add a name",
     "named_item_is_one": "Add one at a time: each camera, SD card, drive and bag has its own name",
-    "holder_has_a_type": "This bag or drive does not exist",
+    "holder_has_a_type": "Can't find this bag or drive",
     "with_a_person_or_inside": "Choose a person or a bag, not both",
     "only_bags_and_drives_hold": "Only a bag or a drive's case can hold other items",
-    "no_bag_in_a_bag": "A bag cannot go inside another bag",
+    "no_bag_in_a_bag": "A bag can't go inside another bag",
     "drive_case_holds_sd_cards": "A drive's case holds only SD cards",
     "members_name_check": "Add a name",
-    "name_used_twice": "Another item has this name now. Give this one a new name",
-    "members_email_check": "Check the Google account. It looks like name@gmail.com",
-    "members_email_key": "This Google account is already on the team list. Someone who left can be brought back",
+    "name_used_twice": "Another item of this type has this name. Choose another name",
+    "members_email_check": "Check the student ID",
+    "members_email_key": "This student ID is already on the team. If they left, bring them back under Past members",
 }
 
 
@@ -152,11 +152,11 @@ def lock_event(connection: Connection, event_id: int) -> None:
 def saving():
     """Saves all the changes inside it or none, and explains a refusal by the database."""
     try:
-        with database.pool.connection() as connection:
+        with database.pool.connection() as connection, connection.transaction():
             yield connection
     except IntegrityError as problem:
         raise HTTPException(422, PROBLEMS[problem.diag.constraint_name])
 
 
 def not_found() -> HTTPException:
-    return HTTPException(404, "This event does not exist, or was deleted")
+    return HTTPException(404, "Can't find this event. It may have been deleted")

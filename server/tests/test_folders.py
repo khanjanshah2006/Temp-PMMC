@@ -59,11 +59,11 @@ def test_folders_that_are_refused(client, ids, event):
     add_folder(client, event, ids["R10"], "stage")
     add_folder(client, event)
     for camera, label, who, why in (
-        (ids["R10"], "Stage", None, "already added"),
-        (None, "", None, "already added"),
+        (ids["R10"], "Stage", None, "already there"),
+        (None, "", None, "already there"),
         (None, "stage", None, "no label"),
-        (ids["L1"], "", None, "camera does not exist"),
-        (0, "", None, "camera does not exist"),
+        (ids["L1"], "", None, "find this camera"),
+        (0, "", None, "find this camera"),
         (ids["R6"], "", ids["Chirag"], "no longer on the team"),
         (ids["R6"], "", 0, "no longer on the team"),
     ):

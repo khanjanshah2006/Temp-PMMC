@@ -125,5 +125,5 @@ recording who shot a folder, sending or drafting emails, equipment history, cond
 - Separate rounded panels with space between them, not joined together.
 - The design has no sample events (asked for on 17 December 2026): the user adds their own to test it. Added data is kept only in that browser. The team list and equipment stay.
 - Login page: the logo, one line saying who it is for, and the Google button. No "Team area" title.
-- Springy animations: panels settle in on opening, popups spring open, buttons squeeze when pressed. Off when the device asks for less motion.
+- Few, quick animations (changed on 18 December 2026: the user found them slow and mostly unneeded): buttons squeeze when pressed and popups open in 0.15 s. Nothing animates when a page opens. Off when the device asks for less motion.
 - Small text must stay readable on the glass (contrast 4.5 or more).

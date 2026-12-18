@@ -32,5 +32,5 @@ export async function save<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path:
     return new Promise(() => {}); // the page is leaving
   }
   const detail = (await answer?.json().catch(() => null))?.detail;
-  throw new Error(typeof detail === "string" ? detail : "This could not be saved. Try again in a minute.");
+  throw new Error(typeof detail === "string" ? detail : "Couldn't save. Try again in a minute.");
 }
