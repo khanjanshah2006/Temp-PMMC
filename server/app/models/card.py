@@ -3,12 +3,16 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.models.event import Fest
+
 
 class StoredEvent(BaseModel):
     id: int
     name: str
     starts_on: date
     ends_on: date
+    is_old: bool  # from before this site: it has no page, only these drives
+    fest: Fest | None
 
 
 class CardOrDrive(BaseModel):

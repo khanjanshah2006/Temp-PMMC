@@ -15,8 +15,8 @@ One feature at a time: the server part, then its page, then testing. The next fe
 | 4. Events and fests | Adding, editing and deleting them | Done |
 | 5. Event and fest pages | Who is covering, clash warnings | Done |
 | 6. SD cards | Cards holding an event, transfer to drives | Done |
-| 7. Folders and Work page | Who edits or sorts what, progress, ready to mail | Built and tested, waiting for review |
-| 8. Old events and search | Finding which drive holds an event | |
+| 7. Folders and Work page | Who edits or sorts what, progress, ready to mail | Done |
+| 8. Old events and search | Finding which drive holds an event | Server built, waiting for review |
 | 9. Equipment | Where each item is, moving bags and drives | |
 | 10. Team and settings | Members, handing over, restoring deleted items, backup | |
 

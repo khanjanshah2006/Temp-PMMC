@@ -2,12 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel
 
+from app.models.event import Fest
 from app.models.folder import Folder
-
-
-class Fest(BaseModel):
-    name: str
-    starts_on: date
 
 
 class EventWork(BaseModel):
