@@ -6,13 +6,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Face } from "@/components/face";
 import { Icon } from "@/components/icon";
 import { ThemeButton } from "@/components/theme-button";
-import { auth, load } from "@/lib/api";
+import { load } from "@/lib/api";
 import { type Person, PersonContext } from "@/lib/person";
-
-async function logOut() {
-  await auth.signOut({ scope: "local" });
-  location.replace("/login");
-}
 
 const menu = [
   { href: "/", name: "Calendar", icon: "calendar" },
@@ -26,7 +21,8 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
   const [person, setPerson] = useState<Person>();
   const [failed, setFailed] = useState(false);
   const path = usePathname();
-  const here = menu.find(({ href }) => href !== "/" && path.startsWith(href)) ?? menu[0]; // event pages belong to the calendar
+  const settings = path.startsWith("/team");
+  const here = settings ? undefined : (menu.find(({ href }) => href !== "/" && path.startsWith(href)) ?? menu[0]); // event pages belong to the calendar
 
   useEffect(() => {
     load<Person>("/me").then(setPerson, () => setFailed(true));
@@ -39,7 +35,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
       {person && (
         <PersonContext value={person}>
           <header className="panel sticky top-2 z-40 mx-2 mt-2 flex items-center gap-2 rounded-full! p-2 md:top-4 md:mx-4 md:mt-4">
-            <span className="px-3 text-base font-semibold md:hidden">{here.name}</span>
+            <span className="px-3 text-base font-semibold md:hidden">{here?.name ?? "Team and settings"}</span>
             <nav aria-label="Main" className="flex gap-1 max-md:hidden">
               {menu.map((page) => (
                 <Link key={page.href} href={page.href} aria-current={page === here ? "page" : undefined} className="press flex h-10 items-center gap-3 rounded-full px-3 aria-[current=page]:bg-(--here) aria-[current=page]:font-semibold">
@@ -48,10 +44,9 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
               ))}
             </nav>
             <ThemeButton className="press ml-auto grid size-10 place-items-center rounded-full text-(--tx2)" />
-            <span className="flex items-center gap-2 max-md:sr-only">
-              <Face name={person.name} /> {person.name}
-            </span>
-            <button onClick={logOut} className="press h-10 rounded-full px-4 font-semibold">Log out</button>
+            <Link href="/team" aria-label={`${person.name}: team and settings`} title="Team and settings" aria-current={settings ? "page" : undefined} className="press grid size-10 place-items-center rounded-full aria-[current=page]:bg-(--here)">
+              <Face name={person.name} />
+            </Link>
           </header>
           {children}
           <nav aria-label="Main" className="panel fixed inset-x-2 bottom-2 z-40 flex gap-1 rounded-full! p-1 md:hidden">
