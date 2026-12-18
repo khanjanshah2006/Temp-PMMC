@@ -4,7 +4,7 @@ from psycopg import Connection
 from psycopg.rows import class_row
 
 from app.core import database
-from app.models.equipment import Item, Move, NewItem
+from app.models.equipment import Item, ItemForm, Move, NewItem
 from app.services.events import saving
 from app.services.folders import check_active
 
@@ -40,8 +40,8 @@ def add_item(item: NewItem) -> None:
         row = connection.execute(
             """
             insert into team.equipment (name, type) values (%(name)s, %(type)s)
-            on conflict (lower(name)) where deleted_at is null do update set name = equipment.name
-                where equipment.type = excluded.type and excluded.type <> all(%(one_of_a_kind)s)
+            on conflict (type, lower(name)) where deleted_at is null do update set name = equipment.name
+                where excluded.type <> all(%(one_of_a_kind)s)
             returning id
             """,
             item.model_dump() | {"one_of_a_kind": list(ONE_OF_A_KIND)},
@@ -49,6 +49,32 @@ def add_item(item: NewItem) -> None:
         if not row:
             raise HTTPException(422, f"{item.name} is already on the list")
         put(connection, row[0], item)
+
+
+def edit_item(item_id: int, item: ItemForm) -> None:
+    """Changes the name or type. A type that does not fit how the item is used is refused."""
+    with saving() as connection:
+        found = connection.execute(
+            "select name, type, (select sum(quantity) from team.equipment_places where equipment_id = equipment.id)"
+            " from team.equipment where id = %s and deleted_at is null for update",
+            [item_id],
+        ).fetchone()
+        if not found:
+            raise HTTPException(404, "Can't find this item. It may have been deleted")
+        name, old_type, count = found
+        if item.type != old_type:
+            if connection.execute(
+                "select 1 from team.folders where camera_id = %(id)s union all"
+                " select 1 from team.event_cards where sd_card_id = %(id)s union all"
+                " select 1 from team.event_drives where drive_id = %(id)s",
+                {"id": item_id},
+            ).fetchone():
+                raise HTTPException(422, f"{name} is on events, so its type can't change")
+            if connection.execute("select 1 from team.equipment_places where inside_id = %s", [item_id]).fetchone():
+                raise HTTPException(422, f"Take everything out of {name} first")
+            if item.type in ONE_OF_A_KIND and count > 1:
+                raise HTTPException(422, f"There are {count} of {name}. Remove all but one first")
+        connection.execute("update team.equipment set name = %s, type = %s where id = %s", [item.name, item.type, item_id])
 
 
 def move_item(place_id: int, move: Move) -> None:

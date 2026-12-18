@@ -42,7 +42,7 @@ def test_what_is_refused(client, ids):
     for name, drives, problem in (
         ("Hackout'24", [], None),
         (" ", [ids["Pibox"]], "Add a name"),
-        ("Hackout'24", [ids["L1"]], "This drive does not exist"),
+        ("Hackout'24", [ids["L1"]], "Can't find this drive"),
     ):
         answer = old(client, name, drives)
         assert answer.status_code == 422

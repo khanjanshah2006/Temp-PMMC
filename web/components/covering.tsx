@@ -46,14 +46,14 @@ export function Covering({ event, clashes = [], changed, startOpen }: Props) {
   }
   return (
     <div>
-      <div className="flex min-h-9 items-center gap-2">
+      <div className="flex min-h-9 flex-wrap items-center gap-2">
         {event.covering.length > 0 ? (
           <>
             <span className="flex gap-0.5">{event.covering.map(({ id, name }) => <Face key={id} name={name} />)}</span>
-            <span className="min-w-0 flex-1">{event.covering.map(({ name }) => name).join(", ")}</span>
+            <span className="min-w-24 flex-1">{event.covering.map(({ name }) => name).join(", ")}</span>
           </>
         ) : (
-          <span className="flex-1"><span className={needsCover(event) ? "rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)" : "text-(--tx2)"}>{isPast(event) ? "Nobody covered this" : "Nobody is covering this"}</span></span>
+          <span className="flex-1"><span className={needsCover(event) ? "-mx-2 rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)" : "text-(--tx2)"}>{isPast(event) ? "Nobody covered this" : "Nobody is covering this"}</span></span>
         )}
         {isPmmc && <button onClick={() => setChosen(event.covering)} aria-label={`Change who is covering ${event.name}`} className="press-small">Change</button>}
       </div>
@@ -78,9 +78,9 @@ export function PickMembers({ when, chosen, setChosen }: PickProps) {
 
   return (
     <div>
-      {(team.failed || busy.failed) && <p role="alert" className="mb-2 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">The team, or who is busy, could not be loaded. Try again in a minute.</p>}
-      {team.data?.length === 0 && <p className="text-(--tx2)">Nobody is on the team list yet</p>}
-      <div className="grid grid-cols-4 gap-2">
+      {(team.failed || busy.failed) && <p role="alert" className="mb-2 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">Couldn't load the team. Try again in a minute.</p>}
+      {team.data?.length === 0 && <p className="text-(--tx2)">No one on the team yet</p>}
+      <div className="grid grid-cols-4 gap-2 md:grid-cols-5">
         {everyone.map((member) => {
           const clash = clashes.find(({ member_id }) => member_id === member.id);
           return (
@@ -93,7 +93,7 @@ export function PickMembers({ when, chosen, setChosen }: PickProps) {
             >
               <Face name={member.name} />
               <span className="max-w-full truncate">{member.name}</span>
-              {clash && <span className="max-w-full font-normal wrap-anywhere text-(--warnt)">Busy: {clash.event}</span>}
+              {clash && <span className="max-w-full font-normal wrap-anywhere whitespace-normal text-(--warnt)">Busy: {clash.event}</span>}
             </button>
           );
         })}

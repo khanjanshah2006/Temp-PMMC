@@ -10,7 +10,7 @@ from app.core import database
 def migrate() -> list[str]:
     """Applies the new files, all or none, and returns their names."""
     applied = []
-    with database.pool.connection() as connection:
+    with database.pool.connection() as connection, connection.transaction():
         connection.execute("create schema if not exists team")
         connection.execute("create table if not exists team.migrations (name text primary key)")
         connection.execute("alter table team.migrations enable row level security")

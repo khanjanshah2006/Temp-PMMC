@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from "react";
+import Link from "next/link";
+import { type ButtonHTMLAttributes, type ReactNode, useState } from "react";
 import { Face } from "@/components/face";
 import { Stepper } from "@/components/form";
 import { Icon } from "@/components/icon";
@@ -10,14 +11,14 @@ import { useChange, useLoad } from "@/lib/use-load";
 export type Moving = { item: Item; place: Place };
 
 /** Who has something in the end, and the bags or case it is in. Pressing it moves the thing. */
-export function Holder({ items, item, place, move }: { items: Item[]; item: Item; place: Place; move: (moving: Moving) => void }) {
+export function Holder({ items, item, place, move, drag }: { items: Item[]; item: Item; place: Place; move: (moving: Moving) => void; drag?: ButtonHTMLAttributes<HTMLButtonElement> }) {
   const { member, via, text } = whereIs(items, place);
   return (
-    <button onClick={() => move({ item, place })} aria-label={`${item.name}, ${text}. Change where it is`} className="press flex min-h-11 max-w-full items-center gap-2 rounded-full px-2 py-1 md:min-h-9">
+    <button {...drag} onClick={() => move({ item, place })} aria-label={`${item.name}, ${text}. Change where it is`} className="press flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-full px-2 py-1 md:min-h-9">
       {member ? <Face name={member.name} /> : <Icon name="storage" className="size-6 p-0.5 text-(--tx2)" />}
       <span className="min-w-0">
-        <span className="block">{member?.name ?? "In storage"}</span>
-        {via && <span className="block text-xs text-(--tx2) first-letter:uppercase">{via}</span>}
+        <span className="block truncate">{member?.name ?? "In storage"}</span>
+        {via && <span className="block text-xs whitespace-normal text-(--tx2) first-letter:uppercase">{via}</span>}
       </span>
     </button>
   );
@@ -54,7 +55,7 @@ export function MoveItem({ moving: { item, place }, items, close, again }: { mov
   const holders = (title: string, type: Item["type"]) => (
     <>
       <h3 className="mt-4 mb-2 font-semibold text-(--tx2)">{title}</h3>
-      <div className="grid grid-cols-3 gap-2">{named(type).map((holder) => button(`${holder.id}`, place.inside_id === holder.id, null, holder.id, holder.name))}</div>
+      <div className="grid grid-cols-3 gap-2">{named(type).map((holder) => button(`${holder.id}`, place.inside_id === holder.id, null, holder.id, <span className="max-w-full truncate">{holder.name}</span>))}</div>
     </>
   );
 
@@ -69,25 +70,26 @@ export function MoveItem({ moving: { item, place }, items, close, again }: { mov
           </div>
         )}
         <h3 className="mt-4 mb-2 font-semibold text-(--tx2)">With a person or in storage</h3>
-        <div className="grid grid-cols-4 gap-2">
-          {button("storage", !place.member && !place.inside_id, null, null, <><Icon name="storage" className="size-6 p-0.5 text-(--tx2)" /> In storage</>, true)}
-          {team?.map(({ id, name }) => button(`member ${id}`, place.member?.id === id && !place.inside_id, id, null, <><Face name={name} /> {name}</>, true))}
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {button("storage", !place.member && !place.inside_id, null, null, <><Icon name="storage" className="size-6 p-0.5 text-(--tx2)" /> <span className="max-w-full truncate">In storage</span></>, true)}
+          {team?.map(({ id, name }) => button(`member ${id}`, place.member?.id === id && !place.inside_id, id, null, <><Face name={name} /> <span className="max-w-full truncate">{name}</span></>, true))}
         </div>
-        {teamFailed && <p role="alert" className="mt-2 text-(--warnt)">The team could not be loaded. Try again in a minute.</p>}
+        {teamFailed && <p role="alert" className="mt-2 text-(--warnt)">Couldn't load the team. Try again in a minute.</p>}
         {!bag && holders("In a bag", "Bag")}
         {item.type === "SD card" && holders("In a drive's case", "Drive")}
         {problem && <p role="alert" className="mt-4 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
         {isPmmc && (deleting ? (
           <div className="mt-4 rounded-2xl bg-(--warn) p-3 text-(--warnt)">
             <p className="font-semibold">{all ? `Delete ${item.name}?` : `Remove ${quantity} ${item.name}?`}</p>
-            <p>{all ? `You can restore it for 30 days.${item.type === "Drive" ? " Events stored on it will no longer show it." : ""}` : `For ones that are lost or broken. ${total - quantity} will be left.`}</p>
+            <p>{all ? `You can restore it for 30 days.${item.type === "Drive" ? " Events stored on it will no longer show it." : ""}` : `Use this for lost or broken ones. ${total - quantity} will be left.`}</p>
             <div className="mt-2 flex justify-end gap-2">
               <button onClick={() => setDeleting(false)} className="press-small">Keep it</button>
               <button onClick={remove} disabled={saving} className="press-small">{all ? "Delete" : "Remove"}</button>
             </div>
           </div>
         ) : (
-          <div className="mt-4 flex justify-end border-t border-(--line) pt-3">
+          <div className="mt-4 flex justify-end gap-2 border-t border-(--line) pt-3">
+            <Link href={`/inventory/${item.id}/edit`} className="press-small grid place-items-center">Edit</Link>
             <button onClick={() => setDeleting(true)} className="press-small">{all ? "Delete" : `Remove ${quantity}`}</button>
           </div>
         ))}

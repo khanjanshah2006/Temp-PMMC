@@ -9,6 +9,6 @@ export default function EditMember() {
   const { data: team, failed } = useTeam();
   const member = team?.find((one) => one.id === Number(id));
 
-  if (failed || (team && !member)) return <p role="alert" className="m-auto p-4 text-base">This member could not be opened.</p>;
+  if (failed || (team && !member)) return <p role="alert" className="m-auto p-4 text-base">Couldn't open this member.</p>;
   return member && <MemberForm member={member} />;
 }

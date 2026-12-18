@@ -22,4 +22,4 @@ for feature in (health, me, events, members, cards, folders, work, old_events, e
 
 @app.exception_handler(psycopg.OperationalError)
 def database_problem(request, problem):
-    return JSONResponse({"detail": "The database cannot be reached"}, 503)
+    return JSONResponse({"detail": "Can't reach the database"}, 503)

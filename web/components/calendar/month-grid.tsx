@@ -39,15 +39,16 @@ export function MonthGrid({ weeks, month, events, open, setOpen }: Props) {
             return (
               <div
                 key={event.id}
-                style={{ gridColumn: `${first + 1} / ${last + 2}` }}
+                style={{ gridColumn: `${first + 1} / ${last + 2}`, gridRow: needsCover(event) ? "span 2" : undefined }} // two lines: the name, and the words
                 className={`relative top-1 min-w-0 ${shape} ${open === key ? "z-20" : ""}`}
                 onMouseEnter={() => setOpen(key)}
                 onMouseLeave={() => setOpen("")}
                 onFocus={() => setOpen(key)}
                 onBlur={({ currentTarget, relatedTarget }) => !currentTarget.contains(relatedTarget) && setOpen("")}
               >
-                <button onClick={() => setOpen(key)} aria-expanded={open === key} className={`block h-6 w-full truncate px-1 text-xs ${event.is_fest ? "font-semibold" : "font-medium"} ${shape.replace("ml-1", "").replace("mr-1", "")} ${colors(event)}`}>
-                  {event.name}
+                <button onClick={() => setOpen(key)} aria-expanded={open === key} className={`block ${needsCover(event) ? "h-13" : "h-6"} w-full px-1 text-xs ${event.is_fest ? "font-semibold" : "font-medium"} ${shape.replace("ml-1", "").replace("mr-1", "")} ${colors(event)}`}>
+                  <span className="block truncate">{event.name}</span>
+                  {needsCover(event) && <span className="block truncate font-normal">Needs cover</span>}
                 </button>
                 {open === key && (
                   <div className={`absolute w-72 p-2 ${beside} ${height}`}>
@@ -73,8 +74,8 @@ function Details({ event, fest }: { event: TeamEvent; fest?: TeamEvent }) {
       <p className="flex items-center gap-3"><Icon name="clock" className="size-4.5 text-(--tx2)" /> {[dates(event), hours(event)].filter(Boolean).join(", ")}</p>
       <p className="flex items-center gap-3"><Icon name="place" className="size-4.5 text-(--tx2)" /> {event.venue}</p>
       {event.covering.length > 0 && <p className="pt-1 font-semibold text-(--tx2)">Covering</p>}
-      {event.covering.map(({ id, name }) => <p key={id} className="flex items-center gap-2"><Face name={name} /> {name}</p>)}
-      {needsCover(event) && <p className="self-start rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)">Nobody is covering this</p>}
+      {event.covering.map(({ id, name }) => <p key={id} className="flex items-center gap-1.5"><Face name={name} /> {name}</p>)}
+      {needsCover(event) && <p className="-mx-2 self-start rounded-lg bg-(--warn) px-2 py-1 font-semibold text-(--warnt)">Nobody is covering this</p>}
       <OpenLink event={event} />
     </div>
   );

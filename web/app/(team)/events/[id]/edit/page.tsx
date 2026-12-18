@@ -9,6 +9,6 @@ export default function EditEvent() {
   const { id } = useParams();
   const { data: event, failed } = useLoad<TeamEvent>(`/events/${id}`);
 
-  if (failed) return <p role="alert" className="m-auto p-4 text-base">This event could not be opened. It may have been deleted.</p>;
+  if (failed) return <p role="alert" className="m-auto p-4 text-base">Couldn't open this event. It may have been deleted.</p>;
   return event && <EventForm event={event} />;
 }

@@ -1,17 +1,21 @@
 import { useEffect, useReducer, useState } from "react";
 import { load, save } from "./api";
 
+// The last answer for each path. A page opened again shows it at once, then loads the new one.
+const last = new Map<string, unknown>();
+
 /** Reads something for a page. While a new path or again() is loading, the last answer stays. An empty path reads nothing. */
 export function useLoad<T>(path: string) {
-  const [data, setData] = useState<T>();
+  const [data, setData] = useState(() => last.get(path) as T | undefined);
   const [failed, setFailed] = useState(false);
   const [count, again] = useReducer((count: number) => count + 1, 0);
 
   useEffect(() => {
     if (!path) return;
     let wanted = true; // false once something else is asked for
+    if (last.has(path)) setData(last.get(path) as T);
     load<T>(path).then(
-      (data) => wanted && (setData(data), setFailed(false)),
+      (data) => (last.set(path, data), wanted && (setData(data), setFailed(false))),
       () => wanted && setFailed(true),
     );
     return () => {

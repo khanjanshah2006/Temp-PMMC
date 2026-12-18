@@ -40,7 +40,7 @@ export function Folders({ event, folders, again }: Props) {
                 <button onClick={() => setRemoving(split ? { name: fullName(folder, last), path: `/parts/${last.id}` } : { name, path: `/folders/${folder.id}` })} disabled={saving} aria-label={`Remove ${split ? "the last part of " : ""}${name}`} className="press-small">{split ? "Remove last part" : "Remove"}</button>
               )}
             </div>
-            <div className="md:ml-6">
+            <div>
               {folder.parts.map((part) => (
                 <PartRow key={part.id} event={event.name} folder={folder} part={part} team={team} saving={saving} change={change}>
                   <div className="min-w-0 flex-1 first-letter:uppercase max-md:basis-full">
@@ -95,7 +95,7 @@ export function Progress({ event, folders, again }: Props) {
     <section className="panel p-4">
       <h2 className="mb-2 text-base font-semibold">Progress</h2>
       {folders.length === 0 ? (
-        <p className="text-(--tx2)">Starts when folders are added</p>
+        <p className="text-(--tx2)">Add folders to start</p>
       ) : (
         <div className="flex items-center gap-3">
           <div aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-(--hover)"><div className="h-full bg-(--ac)" style={{ width: `${share * 100}%` }} /></div>

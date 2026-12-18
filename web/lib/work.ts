@@ -1,4 +1,3 @@
-import { type CardOrDrive, holds, namesOf } from "./cards";
 import type { Fest, Member, TeamEvent } from "./events";
 
 export type Status = "pending" | "in_progress" | "uploaded";
@@ -33,11 +32,4 @@ export function progress(folders: Folder[]) {
   const uploaded = parts.filter(({ status }) => status === "uploaded").length;
   const finished = parts.length > 0 && uploaded === parts.length;
   return { finished, share: uploaded / (parts.length || 1), text: finished ? "All uploaded" : `${uploaded} of ${parts.length} uploaded` };
-}
-
-/** Where an event's photos and videos are. Cards come first, because someone still has to copy them. */
-export function placeOf(event: { id: number }, items: CardOrDrive[] = []) {
-  const here = items.filter((item) => holds(item, event));
-  const cards = here.filter(({ type }) => type === "SD card");
-  return { waiting: cards.length > 0, text: cards.length ? `Still on ${namesOf(cards)}` : namesOf(here) };
 }

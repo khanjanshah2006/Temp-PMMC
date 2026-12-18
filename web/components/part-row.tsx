@@ -27,12 +27,12 @@ export function PartRow({ event, folder, part, team = [], saving, change, childr
       {children}
       <div className="flex w-38 max-md:flex-1">
         {isPmmc ? (
-          <Picker label={`Who does ${about}`} value={assignee?.id ?? ""} disabled={saving} onChange={({ target }) => change("PATCH", `/parts/${part.id}`, { assignee_id: +target.value || null })} look={assignee ? "pr-3 pl-1" : "bg-(--warn) px-3 text-xs font-semibold text-(--warnt)"} pill={who}>
+          <Picker label={`Who does ${about}`} value={assignee?.id ?? ""} disabled={saving} onChange={({ target }) => change("PATCH", `/parts/${part.id}`, { assignee_id: +target.value || null })} look={assignee ? "pr-3 pl-1 max-md:-ml-1" : "bg-(--warn) px-3 max-md:-ml-3 text-xs font-semibold text-(--warnt)"} pill={who}>
             {status === "pending" && <option value="">Nobody yet</option>}
             {people.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </Picker>
         ) : (
-          <span className={`flex min-w-0 items-center gap-2 ${assignee ? "pl-1" : "text-(--tx2)"}`}>{who}</span>
+          <span className={`flex min-w-0 items-center gap-2 ${assignee ? "" : "text-(--tx2)"}`}>{who}</span>
         )}
       </div>
       <div className="w-32">

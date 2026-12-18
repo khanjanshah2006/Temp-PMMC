@@ -33,7 +33,7 @@ export default function CardsAndDrives() {
   };
   const inCase = (drive: number) => gear?.filter(({ type, places }) => type === "SD card" && places[0]?.inside_id === drive) ?? [];
 
-  if (!items) return failed && <p role="alert" className="m-auto p-4 text-base">The SD cards and drives could not be loaded. Try again in a minute.</p>;
+  if (!items) return failed && <p role="alert" className="m-auto p-4 text-base">Couldn't load the SD cards and drives. Try again in a minute.</p>;
   return (
     <main className="flex flex-wrap items-start gap-4 p-2 md:p-4">
       <div className="flex min-w-0 flex-[100_1_560px] flex-col gap-4 max-md:basis-full">
@@ -46,10 +46,10 @@ export default function CardsAndDrives() {
           <h2 className="mb-3 text-base font-semibold">Still to transfer</h2>
           {failed && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">This list may be old. Try again in a minute.</p>}
           {last && <Undo key={`${last.event.id} ${last.card.id}`} transfer={last} items={items} undone={() => (setLast(undefined), again())} />}
-          {!waiting.length && <p className="border-t border-(--line) py-3 text-(--tx2)">No SD cards are waiting. After an event, open it and add the cards that hold it.</p>}
+          {!waiting.length && <p className="border-t border-(--line) py-3 text-(--tx2)">No SD cards to transfer</p>}
           {waiting.map(({ card, event }) => (
             <WaitingCard key={`${event.id} ${card.id}`} event={event} card={card} drives={drives} done={(transfer) => (setLast(transfer), again())}>
-              <Link href={`/events/${event.id}`} className="font-semibold underline">{event.name}</Link>
+              <Link href={`/events/${event.id}`} className="font-semibold hover:underline">{event.name}</Link>
               <span className="block text-xs text-(--tx2)">{dates(event)}</span>
             </WaitingCard>
           ))}
@@ -63,7 +63,7 @@ export default function CardsAndDrives() {
             <div key={id} className="border-t border-(--line) py-2">
               <p className="flex min-h-8 items-center justify-between gap-2">
                 <span className="font-semibold">{name}</span>
-                <span className={`rounded-lg px-2 py-0.5 text-xs font-semibold ${events.length ? "bg-(--warn) text-(--warnt)" : "bg-(--past) text-(--pastt)"}`}>{events.length ? "Holds data" : "Free to use"}</span>
+                <span className={`-mr-2 rounded-lg px-2 py-0.5 text-xs font-semibold ${events.length ? "bg-(--warn) text-(--warnt)" : "bg-(--past) text-(--pastt)"}`}>{events.length ? "Holds data" : "Free to use"}</span>
               </p>
               {holder(id)}
             </div>

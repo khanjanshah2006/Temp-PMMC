@@ -72,9 +72,9 @@ def test_only_cards_hold_events_and_only_drives_store_them(client, ids):
     event = add(client).json()["id"]
     for wrong in (ids["Pibox"], ids["R10"], 0):
         answer = client.put(f"/api/events/{event}/cards/{wrong}", headers=ASHA)
-        assert (answer.status_code, answer.json()["detail"]) == (422, "This SD card does not exist")
+        assert (answer.status_code, answer.json()["detail"]) == (422, "Can't find this SD card")
     answer = client.put(f"/api/events/{event}/drives/{ids['L1']}", headers=ASHA)
-    assert (answer.status_code, answer.json()["detail"]) == (422, "This drive does not exist")
+    assert (answer.status_code, answer.json()["detail"]) == (422, "Can't find this drive")
 
 
 def test_deleted_events_and_strangers(client, ids, where):

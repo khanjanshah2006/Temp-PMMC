@@ -7,7 +7,7 @@ import { api, auth } from "@/lib/api";
 
 const problems = {
   refused: ["This account is not on the team list", "Use your team account, or ask someone with the PMMC account to add you."],
-  failed: ["Login did not finish", "Try again. If it keeps happening, tell whoever looks after the site."],
+  failed: ["Couldn't log in", "Try again. If it keeps happening, tell whoever looks after the site."],
 };
 
 function logIn() {
@@ -24,12 +24,16 @@ export default function Login() {
 
   useEffect(() => {
     async function check() {
+      sessionStorage.removeItem("person"); // whoever logs in now may be someone else
       const { error } = await auth.initialize();
       const { data } = await auth.getSession();
       if (error) return setProblem("failed");
       if (!data.session) return;
       const answer = await api("/me");
-      if (answer.ok) return router.replace("/");
+      if (answer.ok) {
+        sessionStorage.person = await answer.text(); // the first page needs not ask again
+        return router.replace("/");
+      }
       setProblem(answer.status === 403 ? "refused" : "failed");
       await auth.signOut({ scope: "local" });
     }
@@ -38,13 +42,11 @@ export default function Login() {
 
   return (
     <LoginGlass>
-      {problem ? (
+      {problem && (
         <div role="alert" className="alert px-5 py-4 text-left text-[15px]">
           <p className="font-semibold">{problems[problem][0]}</p>
           <p className="mt-1">{problems[problem][1]}</p>
         </div>
-      ) : (
-        <p className="say text-balance text-(--gt2)">For the PMMC account and the core team</p>
       )}
       <div className="go">
         <button className="pill" onClick={logIn}>

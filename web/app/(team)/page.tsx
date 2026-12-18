@@ -43,14 +43,17 @@ export default function Calendar() {
             <button onClick={() => setDay(today())} className="press h-11 rounded-full border border-(--line) px-4 font-semibold md:h-9">Today</button>
             <button onClick={() => move(-1)} aria-label="Previous month" className="press grid size-11 place-items-center rounded-full md:size-9"><Icon name="left" /></button>
             <button onClick={() => move(1)} aria-label="Next month" className="press grid size-11 place-items-center rounded-full md:size-9"><Icon name="right" /></button>
-            <h1 className="text-base font-semibold md:ml-2 md:text-xl">{format(day, { month: "long", year: "numeric" })}</h1>
+            <h1 className="text-base font-semibold whitespace-nowrap md:ml-2 md:text-xl">
+              <span className="md:hidden">{format(day, { month: "short", year: "numeric" })}</span>
+              <span className="max-md:hidden">{format(day, { month: "long", year: "numeric" })}</span>
+            </h1>
             {isPmmc && (
               <Link href="/events/new" aria-label="Add event" className="press-main ml-auto flex h-11 items-center gap-2 rounded-full px-3 font-semibold md:h-9 md:pr-4">
                 <Icon name="plus" /> <span className="max-md:hidden">Add event</span>
               </Link>
             )}
           </div>
-          {(month.failed || upcoming.failed) && <p role="alert" className="mx-4 mb-3 rounded-xl bg-(--warn) px-4 py-2 text-(--warnt)">The events could not be loaded. Try again in a minute.</p>}
+          {(month.failed || upcoming.failed) && <p role="alert" className="mx-4 mb-3 rounded-xl bg-(--warn) px-4 py-2 text-(--warnt)">Couldn't load the events. Try again in a minute.</p>}
           <MonthGrid weeks={weeks} month={day.slice(0, 7)} events={month.events ?? []} open={open} setOpen={setOpen} />
           <PhoneMonth weeks={weeks} day={day} setDay={setDay} events={month.events} />
         </section>

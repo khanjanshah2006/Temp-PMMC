@@ -7,7 +7,8 @@ from app.core import config
 ISSUER = f"{config.SUPABASE_URL}/auth/v1"
 
 # Supabase's public keys. They only check logins and cannot create them.
-keys = jwt.PyJWKClient(f"{ISSUER}/.well-known/jwks.json", timeout=5)
+# Kept for a day; a login signed with a new key fetches them again at once.
+keys = jwt.PyJWKClient(f"{ISSUER}/.well-known/jwks.json", timeout=5, lifespan=86400)
 
 
 def google_email(token: str) -> str:
@@ -22,7 +23,7 @@ def google_email(token: str) -> str:
             options={"require": ["exp"]},
         )
     except jwt.PyJWKClientConnectionError:
-        raise HTTPException(503, "Logins cannot be checked right now")
+        raise HTTPException(503, "Can't check logins right now")
     except jwt.PyJWTError:
         raise HTTPException(401, "Log in again")
     if claims.get("app_metadata", {}).get("provider") != "google":

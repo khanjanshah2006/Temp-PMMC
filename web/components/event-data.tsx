@@ -37,8 +37,8 @@ export function EventData({ event }: { event: TeamEvent }) {
           const others = item.type === "SD card" ? item.events.filter(({ id }) => id !== event.id) : [];
           return (
             <button key={item.id} onClick={() => pick(item)} aria-pressed={holds(item, event)} className="press min-h-14 rounded-2xl border border-(--line) px-3 py-2 aria-pressed:border-(--ac) aria-pressed:bg-(--here)">
-              <span className="block font-semibold">{item.name}</span>
-              <span className={`block text-xs ${others.length ? "text-(--warnt)" : "text-(--tx2)"}`}>
+              <span className="block truncate font-semibold">{item.name}</span>
+              <span className={`block text-xs whitespace-normal ${others.length ? "text-(--warnt)" : "text-(--tx2)"}`}>
                 {others.length ? `${holds(item, event) ? "Also holds" : "Holds"} ${namesOf(others)}` : holds(item, event) ? "Added" : item.type === "Drive" ? "Not added" : "Free to use"}
               </span>
             </button>
@@ -54,13 +54,13 @@ export function EventData({ event }: { event: TeamEvent }) {
         <h2 className="text-base font-semibold">Where the data is</h2>
         {items && <button onClick={() => (setChanging(!changing), setLast(undefined), setProblem(""))} aria-expanded={changing} className="press-small">{changing ? "Done" : here.length ? "Change" : "Add SD card"}</button>}
       </div>
-      {failed && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">The SD cards and drives could not be loaded. Try again in a minute.</p>}
+      {failed && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">Couldn't load the SD cards and drives. Try again in a minute.</p>}
       {problem && <p role="alert" className="mb-3 rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">{problem}</p>}
       {items && last && <Undo key={last.card.id} transfer={last} items={items} undone={() => (setLast(undefined), again())} />}
       {changing && choose("Which SD cards hold this event?", cards)}
-      {changing && <p className="mb-3 text-xs text-(--tx2)">Remove a card only if you added it by mistake. If its data is copied, press Done and use Mark as transferred.</p>}
+      {changing && <p className="mb-3 text-xs text-(--tx2)">Remove a card only if you added it by mistake. Once its data is copied, use Mark as transferred.</p>}
       {changing && choose("Which drives have a copy?", drives)}
-      {items && !here.length && !changing && <p className="border-t border-(--line) py-3 text-(--tx2)">Nothing yet. After the event, add the SD cards that hold its photos and videos.</p>}
+      {items && !here.length && !changing && <p className="border-t border-(--line) py-3 text-(--tx2)">No SD cards or drives yet. After the event, add the cards that hold it.</p>}
       {!changing && here.filter(({ type }) => type === "SD card").map((card) => (
         <WaitingCard key={card.id} event={event} card={card} drives={drives} done={(transfer) => (setLast(transfer), again())}>
           <span className="text-(--warnt)">Still to transfer</span>

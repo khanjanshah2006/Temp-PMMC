@@ -4,10 +4,10 @@
 
 @theme {
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --color-black: #030814; /* black with the site's blue in it, for dimming and shadows */
 }
 
 :root {
-  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
   --base: #eff2f7;
   --tx: #141a24;
   --tx2: #424d5e;
@@ -44,7 +44,7 @@
   --line: rgba(214, 226, 255, .15);
   --hover: rgba(190, 210, 255, .15);
   --here: rgba(200, 216, 255, .2);
-  --side: rgba(0, 0, 0, .2);
+  --side: rgba(3, 8, 20, .2);
   --canvas: rgba(255, 255, 255, .07);
   --ac: #86b0ff;
   --onac: #0e2148;
@@ -61,15 +61,49 @@
   --pop: rgba(38, 42, 52, .9);
   --rim: rgba(255, 255, 255, .46);
   --rim2: rgba(255, 255, 255, .07);
-  --edge: rgba(0, 0, 0, .4);
-  --drop: 0 16px 40px rgba(0, 0, 0, .36), 0 2px 6px rgba(0, 0, 0, .22);
-  --sh: 0 24px 60px rgba(0, 0, 0, .6), 0 4px 12px rgba(0, 0, 0, .35);
+  --edge: rgba(3, 8, 20, .4);
+  --drop: 0 16px 40px rgba(3, 8, 20, .36), 0 2px 6px rgba(3, 8, 20, .22);
+  --sh: 0 24px 60px rgba(3, 8, 20, .6), 0 4px 12px rgba(3, 8, 20, .35);
 }
 
 @layer base {
+  html {
+    hanging-punctuation: first;
+  }
+  /* Nothing scrolls sideways. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  body {
+    overflow-wrap: break-word;
+  }
+  code,
+  kbd,
+  samp {
+    font-variant-numeric: slashed-zero;
+  }
   button {
     cursor: pointer;
     text-align: start;
+  }
+  /* Button words stay on one line; long ones are cut short. The menu's links may still wrap. */
+  button,
+  a:is([class*="press"]):not(nav a) {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  button {
+    overflow: clip;
+    text-overflow: ellipsis;
+  }
+  button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Keeps a long list of names from squeezing out the event's name beside it. */
+  button > span.text-right {
+    max-width: 40%;
   }
   :focus-visible {
     outline: 2px solid var(--ac);
@@ -77,13 +111,12 @@
   }
 }
 
-/* A see-through panel that settles in when the page opens. */
+/* A see-through panel. */
 @utility panel {
   position: relative;
   isolation: isolate;
-  border-radius: 24px;
+  border-radius: 16px;
   box-shadow: var(--drop), inset 0 0 0 .5px var(--edge);
-  animation: settle .8s var(--spring) backwards;
 
   &::before,
   &::after {
@@ -101,7 +134,7 @@
   /* The bright rim. */
   &::after {
     padding: 1.5px;
-    background: linear-gradient(135deg, var(--rim), var(--rim2) 30%, var(--rim2) 66%, var(--rim));
+    background: linear-gradient(135deg, var(--rim), color-mix(in srgb, var(--rim) 52%, var(--rim2)) 7.5%, color-mix(in srgb, var(--rim) 17%, var(--rim2)) 18%, var(--rim2) 30%, var(--rim2) 66%, color-mix(in srgb, var(--rim) 17%, var(--rim2)) 79.6%, color-mix(in srgb, var(--rim) 52%, var(--rim2)) 91.5%, var(--rim));
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
   /* A panel with an open popup goes above the other panels. */
@@ -110,17 +143,17 @@
   }
 }
 
-/* Small glass that springs open. Goes together with panel. */
+/* Small glass that opens quickly. Goes together with panel. */
 .popup {
   --tint: var(--pop);
-  border-radius: 20px;
+  border-radius: 16px;
   box-shadow: var(--sh);
-  animation: spring-open .5s var(--spring);
+  animation: pop .15s ease-out;
 }
 
 /* Anything that can be pressed. */
 @utility press {
-  transition: scale .5s var(--spring), background-color .25s;
+  transition: scale .15s ease-out, background-color .15s;
 
   &:hover {
     background-color: var(--hover);
@@ -140,7 +173,7 @@
 @utility press-main {
   background: var(--ac);
   color: var(--onac);
-  transition: scale .5s var(--spring);
+  transition: scale .15s ease-out;
 
   &:active {
     scale: .95;
@@ -165,6 +198,9 @@
   @media (width < 48rem) {
     font-size: 16px;
   }
+  @media (width >= 48rem) {
+    height: 40px;
+  }
 }
 
 /* Lists that open from a select, as small glass. Other browsers show their own list. */
@@ -184,7 +220,7 @@
     color: var(--tx);
     font-size: 14px;
     font-weight: 400;
-    animation: spring-open .5s var(--spring);
+    animation: pop .15s ease-out;
   }
   option {
     min-height: 40px;
@@ -193,7 +229,7 @@
   }
   option:is(:hover, :focus-visible) {
     background: var(--hover);
-    outline: none;
+    outline-offset: -2px;
   }
   option:checked {
     font-weight: 600;
@@ -204,14 +240,10 @@
   }
 }
 
-@keyframes settle {
+@keyframes pop {
   from {
-    transform: translateY(26px) scale(.965);
-  }
-}
-@keyframes spring-open {
-  from {
-    transform: scale(.8);
+    opacity: 0;
+    scale: .97;
   }
 }
 

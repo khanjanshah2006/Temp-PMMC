@@ -6,8 +6,9 @@ export const today = () => text(new Date(), "Asia/Kolkata");
 
 export const format = (day: string, options: Intl.DateTimeFormatOptions) => at(day).toLocaleDateString("en-GB", options);
 
-/** "Wed 23 December" */
-export const longDate = (day: string) => format(day, { weekday: "short", day: "numeric", month: "long" });
+/** "Wed 23 December", and "Sat 6 December 2025" when it is not this year. */
+export const longDate = (day: string) =>
+  `${format(day, { weekday: "short" })} ${format(day, { day: "numeric", month: "long", year: day.slice(0, 4) === today().slice(0, 4) ? undefined : "numeric" })}`;
 
 export const daysBetween = (from: string, to: string) => Math.round((+at(to) - +at(from)) / 864e5);
 

@@ -32,10 +32,12 @@ class Move(BaseModel):
     quantity: int = Field(1, ge=1)
 
 
-class NewItem(Move):
-    """A name already used by identical items of the same type adds to them."""
-
+class ItemForm(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str
     type: Type
+
+
+class NewItem(Move, ItemForm):
+    """A name already used by identical items of the same type adds to them."""

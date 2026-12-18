@@ -28,7 +28,7 @@ export function EventPage({ event, changed, again }: { event: TeamEvent; changed
       </aside>
       <div className="flex min-w-0 flex-[100_1_560px] flex-col gap-4 max-md:basis-full">
         <EventData event={event} />
-        {folders.failed && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">The folders could not be loaded. Try again in a minute.</p>}
+        {folders.failed && <p role="alert" className="rounded-2xl bg-(--warn) px-4 py-3 text-(--warnt)">Couldn't load the folders. Try again in a minute.</p>}
         {folders.data && <Folders event={event} folders={folders.data} again={folders.again} />}
       </div>
     </main>
