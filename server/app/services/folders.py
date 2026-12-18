@@ -148,6 +148,6 @@ def lock_part(connection: Connection, part_id: int) -> tuple[int, int | None]:
 def check_active(connection: Connection, member_id: int | None) -> None:
     """New work goes only to people still on the team. None is fine: nobody yet."""
     if member_id is not None and not connection.execute(
-        "select 1 from team.members where id = %s and left_at is null", [member_id]
+        "select 1 from team.members where id = %s and left_at is null for share", [member_id]  # see remove_member
     ).fetchone():
         raise HTTPException(422, "The person you chose is no longer on the team")

@@ -225,10 +225,11 @@ An event can be marked as mailed only when it is ready. If work is added later, 
 - Deleting an event (including a fest) or a folder also hides everything inside it. Restoring it brings back exactly what was there.
 - After 30 days the item and its contents are erased for good. Equipment used by a kept folder stays hidden instead, so old events still show "R10".
 - If a name was reused in the meantime, restoring asks for a new one.
-- Restored items that belong to a past member show a warning to reassign them.
+- Erasing happens whenever the list of deleted items is opened, so it needs no timer **(new, my call)**.
+- Restored items that belong to a past member show a warning to reassign them: the Team page shows what each past member still has **(changed, my call)**.
 - An SD card with untransferred data cannot be deleted **(my call)**.
 - A bag or drive cannot be deleted while anything is inside it **(new, my call)**.
-- Removing some of a counted item, such as a battery that died, is a normal edit and is not kept for 30 days. Removing the last one deletes the item. A restored item comes back In storage **(new, my call)**.
+- Removing some of a counted item, such as a battery that died, is a normal edit and is not kept for 30 days. Removing the last one deletes the item and keeps it In storage with how many there were, so a restored item comes back In storage **(new, my call)**.
 - Deleting a drive warns which events are on it. Deleting an event warns about data still on cards **(my call)**.
 - The last part of a folder cannot be deleted on its own.
 - Removing someone from coverage, or a card or drive from an event, is a normal edit and is not kept for 30 days.
