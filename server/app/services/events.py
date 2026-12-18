@@ -18,7 +18,7 @@ EVENTS = """
             where event_id = events.id order by members.name
         ) as covering
     from team.events
-    where deleted_at is null
+    where deleted_at is null and not is_old
 """
 
 NOT_IN_FEST = "This is not a day of the fest. The fest may have been changed or deleted"
@@ -84,7 +84,7 @@ def change_event(event_id: int, event: EventForm) -> Event:
     """Saves the whole form. A fest moved to new dates takes its events along."""
     with saving() as connection:
         before = connection.execute(
-            "select starts_on, ends_on from team.events where id = %s and deleted_at is null for update", [event_id]
+            "select starts_on, ends_on from team.events where id = %s and deleted_at is null and not is_old for update", [event_id]
         ).fetchone()
         if not before:
             raise not_found()
@@ -129,8 +129,10 @@ def delete_event(event_id: int) -> None:
 
 
 def lock_event(connection: Connection, event_id: int) -> None:
-    """Nobody else can change or delete the event until this is saved."""
-    found = connection.execute("select from team.events where id = %s and deleted_at is null for update", [event_id])
+    """Nobody else can change or delete the event until this is saved. An old event cannot be changed."""
+    found = connection.execute(
+        "select from team.events where id = %s and deleted_at is null and not is_old for update", [event_id]
+    )
     if found.fetchone() is None:
         raise not_found()
 

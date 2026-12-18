@@ -2,10 +2,12 @@ import { type ReactNode, useState } from "react";
 import { save } from "@/lib/api";
 import { type CardOrDrive, holds, namesOf, type StoredEvent } from "@/lib/cards";
 
-/** A transfer that was just made, and the drives it added to the event. */
-export type Transfer = { event: StoredEvent; card: CardOrDrive; drives: CardOrDrive[]; added: number[] };
+type Shown = Pick<StoredEvent, "id" | "name">;
 
-type Props = { event: StoredEvent; card: CardOrDrive; drives: CardOrDrive[]; done: (transfer: Transfer) => void; children: ReactNode };
+/** A transfer that was just made, and the drives it added to the event. */
+export type Transfer = { event: Shown; card: CardOrDrive; drives: CardOrDrive[]; added: number[] };
+
+type Props = { event: Shown; card: CardOrDrive; drives: CardOrDrive[]; done: (transfer: Transfer) => void; children: ReactNode };
 
 /** A card that still holds an event. Marking it as transferred asks which drives its data is on now. */
 export function WaitingCard({ event, card, drives, done, children }: Props) {

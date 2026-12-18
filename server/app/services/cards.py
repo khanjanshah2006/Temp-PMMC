@@ -9,7 +9,7 @@ from app.services.events import lock_event, saving
 
 
 def find_cards_and_drives() -> list[CardOrDrive]:
-    """Every card and drive, with the events on it. The oldest event comes first."""
+    """Every card and drive, with the events on it, also old ones. The oldest event comes first."""
     with database.pool.connection() as connection:
         return connection.cursor(row_factory=class_row(CardOrDrive)).execute(
             """
@@ -20,11 +20,15 @@ def find_cards_and_drives() -> list[CardOrDrive]:
             )
             select id, name, type, array(
                 select json_build_object(
-                    'id', events.id, 'name', events.name, 'starts_on', starts_on, 'ends_on', ends_on
+                    'id', events.id, 'name', events.name, 'starts_on', events.starts_on, 'ends_on', events.ends_on,
+                    'is_old', events.is_old,
+                    'fest', case when fest.id is not null then json_build_object('name', fest.name, 'starts_on', fest.starts_on) end
                 )
-                from stored join team.events on events.id = event_id
-                where equipment_id = equipment.id and deleted_at is null
-                order by starts_on, events.id
+                from stored
+                join team.events on events.id = event_id
+                left join team.events fest on fest.id = events.parent_event_id
+                where equipment_id = equipment.id and events.deleted_at is null
+                order by events.starts_on, events.id
             ) as events
             from team.equipment
             where type in ('SD card', 'Drive')

@@ -30,6 +30,13 @@ class Event(EventDetails):
     mailed_at: datetime | None
 
 
+class Fest(BaseModel):
+    """The fest an event is part of: enough to name its day."""
+
+    name: str
+    starts_on: date
+
+
 class Clash(BaseModel):
     """Another event a member is covering at the same time."""
 
